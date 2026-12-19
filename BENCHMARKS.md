@@ -22,6 +22,7 @@ node bench/run.js; bun bench/run.js; deno run -A bench/run.js
 # variants (last section), e.g.
 node bench/run.js --variant workers --threads 1,2,4,8,10 --dataset uniform,gaussianMixture --n 100000 --preset balanced --runs 3
 node bench/run.js --variant wasm ...; node bench/run.js --variant wasmSimd ...
+deno run -A bench/run.js --variant webgpu --n 10000,100000 --preset balanced --runs 3
 ```
 
 ## Time
@@ -233,7 +234,7 @@ Every JS solver and runtime must reach the same cost (each window solve is exact
 |---|---|---|
 | hungarian | `src/lap.js` | 79 |
 | hungarianGreedy | `bench/solvers/hungarian_greedy.js` | 82 |
-| geometric | `bench/solvers/geometric.js` | 221 |
+| geometric | `bench/solvers/geometric.js` | 225 |
 
 `hungarianGreedy` reuses the arrays of `Hungarian` but repeats its augmenting loop.
 
@@ -304,3 +305,62 @@ those speedups is at least 2x.
 - wasm + simd128: 0.99x (bun, gaussianMixture) to 1.62x (node, uniform) over the default: **does not pass**.
 
 So workers, 4 threads; workers, 8 threads; workers, 10 threads would qualify as an opt-in import, and workers, 1 thread; workers, 2 threads; wasm; wasm + simd128 would stay in `bench/`. (Workers only help with threads to spare, so an opt-in import would take the thread count as an option.) The public exports are unchanged for now: shipping is a separate decision.
+
+## WebGPU
+
+`bench/webgpu/`: the whole schedule on the GPU, one compute dispatch per phase, written in plain
+WGSL (`snap.wgsl`) with a small driver (`snap_webgpu.js`). Points, cells and the assignment are
+uploaded once and stay on the GPU; the only readbacks are the moved counters, once per 4 rounds
+of the last (stride-1) stage, to see when it is stable, and `pos` at the end. One workgroup of 64
+threads solves one window: the window's cells are dealt out to the threads, the solver state is in
+workgroup memory, and every step of a shortest-path search finds the closest column with two
+`atomicMin` calls. The solver is the Hungarian method with the warm start of the `geometric`
+solver (quantile duals, then greedy matching), with costs computed from the coordinates in f32,
+relative to the middle of the window. A window takes its new assignment only if it gains more than
+1e-5 of its cost (f32 noise is below that). So it is not the core's result cell for cell: the tests
+(`test/webgpu.test.js`) check a valid assignment and a cost within 0.1% of the core's.
+
+- total: one whole `assignWebGPU()` call, like the other rows (upload and readback included; the
+  shader is compiled during the warmup). solve: the schedule alone, from the first dispatch until
+  the GPU is idle, without the upload and the final readback.
+- Compared with: JS single thread (speedup = its time over webgpu total), JS workers with 10
+  threads, and upstream native with 10 threads (webgpu / native = webgpu total over native
+  time; below 1 means faster), all with the `geometric` solver. * = measured in node, as this
+  runtime has no such row.
+
+| runtime | N, preset | dataset | webgpu total | webgpu solve | JS 1 thread | speedup | JS workers 10 | native 10 threads | webgpu / native |
+|---|---|---|---|---|---|---|---|---|---|
+| deno | 10,000 balanced | checkerboard | 139 ms | 102 ms | 443 ms | 3.20x | – | 42 ms | 3.27x |
+| deno | 10,000 balanced | gaussianMixture | 106 ms | 78 ms | 450 ms | 4.25x | – | 44 ms | 2.41x |
+| deno | 10,000 balanced | spiral | 127 ms | 98 ms | 485 ms | 3.81x | – | 52 ms | 2.47x |
+| deno | 10,000 balanced | uniform | 99 ms | 70 ms | 273 ms | 2.75x | – | 25 ms | 3.92x |
+| deno | 100,000 fast | uniform | 203 ms | 169 ms | 1.80 s* | 8.87x | – | 126 ms | 1.61x |
+| deno | 100,000 balanced | checkerboard | 402 ms | 370 ms | 6.55 s* | 16.28x | – | 537 ms | 0.75x |
+| deno | 100,000 balanced | gaussianMixture | 466 ms | 436 ms | 7.42 s | 15.92x | 1.03 s | 550 ms | 0.85x |
+| deno | 100,000 balanced | spiral | 468 ms | 434 ms | 7.81 s* | 16.71x | – | 603 ms | 0.78x |
+| deno | 100,000 balanced | uniform | 284 ms | 248 ms | 3.75 s | 13.21x | 632 ms | 262 ms | 1.08x |
+| deno | 100,000 quality | uniform | 835 ms | 792 ms | 7.92 s* | 9.49x | – | 624 ms | 1.34x |
+| deno | 1,000,000 balanced | uniform | 2.26 s | 2.15 s | – | – | – | – | – |
+
+### WebGPU cost/N against the JS core
+
+| N, preset | dataset | webgpu | JS geometric | difference | round cap hit |
+|---|---|---|---|---|---|
+| 10,000 balanced | checkerboard | 53.2390 | 53.2387 | +0.0007% | no |
+| 10,000 balanced | gaussianMixture | 221.9670 | 221.9661 | +0.0004% | no |
+| 10,000 balanced | spiral | 71.5098 | 71.5097 | +0.0001% | no |
+| 10,000 balanced | uniform | 1.1716 | 1.1716 | +0.0000% | no |
+| 100,000 fast | uniform | 1.5383 | 1.5385* | -0.0088% | no |
+| 100,000 balanced | checkerboard | 535.5814 | 535.5706* | +0.0020% | no |
+| 100,000 balanced | gaussianMixture | 2788.8909 | 2788.8481 | +0.0015% | no |
+| 100,000 balanced | spiral | 752.1950 | 752.1915* | +0.0005% | no |
+| 100,000 balanced | uniform | 1.5109 | 1.5109 | -0.0034% | no |
+| 100,000 quality | uniform | 1.5059 | 1.5056* | +0.0192% | no |
+| 1,000,000 balanced | uniform | 1.6543 | – | – | no |
+
+### What the shipping rule implies for WebGPU
+
+At 100,000 points WebGPU is 8.87x (uniform fast) to 16.71x (spiral balanced) faster than the
+default (single-threaded JS, `geometric`), total time against total time: it **passes**
+the 2x rule, so it would qualify as `shufflesnap/webgpu`. The public exports are
+unchanged: shipping is a separate decision.

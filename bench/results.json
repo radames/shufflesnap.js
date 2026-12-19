@@ -3445,6 +3445,215 @@
    "costPerN": 2788.8481148332257
   },
   {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "webgpu",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.09926416699999999,
+   "times": [
+    0.09926416699999999,
+    0.10342475000000002,
+    0.09909966599999996
+   ],
+   "costPerN": 1.1715909302871639,
+   "solveSeconds": 0.070426083,
+   "capped": false
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "webgpu",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.283972709,
+   "times": [
+    0.283972709,
+    0.28323504200000005,
+    0.28420783400000005
+   ],
+   "costPerN": 1.5108851455686527,
+   "solveSeconds": 0.247920875,
+   "capped": false
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "webgpu",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.10588595799999985,
+   "times": [
+    0.10588595799999985,
+    0.10798004200000014,
+    0.10455545800000005
+   ],
+   "costPerN": 221.96698383864398,
+   "solveSeconds": 0.07752050000000009,
+   "capped": false
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "webgpu",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.46583487500000004,
+   "times": [
+    0.4643098330000002,
+    0.4689164169999999,
+    0.46583487500000004
+   ],
+   "costPerN": 2788.8908979526846,
+   "solveSeconds": 0.43551850000000014,
+   "capped": false
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "webgpu",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.12715775000000032,
+   "times": [
+    0.12715775000000032,
+    0.1299171669999996,
+    0.1269404999999997
+   ],
+   "costPerN": 71.50978585938729,
+   "solveSeconds": 0.09812504099999933,
+   "capped": false
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "webgpu",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "spiral",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.4677090420000004,
+   "times": [
+    0.4677090420000004,
+    0.4696203750000004,
+    0.4674745409999996
+   ],
+   "costPerN": 752.1949780986015,
+   "solveSeconds": 0.43405141599999936,
+   "capped": false
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "webgpu",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.13852066700000068,
+   "times": [
+    0.13745249999999942,
+    0.13852066700000068,
+    0.14014291700000012
+   ],
+   "costPerN": 53.23904095027691,
+   "solveSeconds": 0.10168837499999972,
+   "capped": false
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "webgpu",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "checkerboard",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.40212012499999944,
+   "times": [
+    0.4124871670000002,
+    0.40212012499999944,
+    0.40043108399999894
+   ],
+   "costPerN": 535.5813704719902,
+   "solveSeconds": 0.369841625,
+   "capped": false
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "webgpu",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "fast",
+   "seconds": 0.20295595900000007,
+   "times": [
+    0.204553375,
+    0.20295595900000007,
+    0.20227916600000004
+   ],
+   "costPerN": 1.5383327469926669,
+   "solveSeconds": 0.169207708,
+   "capped": false
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "webgpu",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "quality",
+   "seconds": 0.834991583,
+   "times": [
+    0.834991583,
+    0.8757732500000002,
+    0.8285583329999999
+   ],
+   "costPerN": 1.5058957550684988,
+   "solveSeconds": 0.7924295830000001,
+   "capped": false
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "webgpu",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 1000000,
+   "preset": "balanced",
+   "seconds": 2.258362833,
+   "times": [
+    2.2451514580000005,
+    2.321270584,
+    2.258362833
+   ],
+   "costPerN": 1.6543385141656497,
+   "solveSeconds": 2.1462865409999994,
+   "capped": false
+  },
+  {
    "runtime": "native",
    "version": "shufflesnap 0.7.0",
    "solver": "hungarian",

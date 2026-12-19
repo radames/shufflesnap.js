@@ -8,7 +8,12 @@
 // --variant times one of the variants in bench/ instead of the core (default js):
 //   --variant workers --threads 1,2,4,8,10   phases split across threads (bench/workers/)
 //   --variant wasm | wasmSimd                phase loop and solver in WASM (bench/wasm/)
-// The variants have the hungarian and geometric solvers only.
+//   --variant webgpu                         one GPU dispatch per phase (bench/webgpu/; Deno
+//                                            or another runtime with navigator.gpu)
+// The variants have the hungarian and geometric solvers only (webgpu: geometric only, as
+// its window solver is the Hungarian method with the geometric warm start).
+// --data <dir> reads (and generates) the inputs there instead of bench/data/, e.g. for
+// sizes too large to keep in the repository.
 //
 // Each row is one whole assign() call (normalization and random start included, as in
 // the Python baseline): the median of --runs after one warmup, and the cost per point.
@@ -25,6 +30,7 @@ import { writeReport } from './report.js';
 import { Geometric } from './solvers/geometric.js';
 import { HungarianGreedy } from './solvers/hungarian_greedy.js';
 import { loadWasm, assignWasm } from './wasm/snap_wasm.js';
+import { assignWebGPU, getDevice } from './webgpu/snap_webgpu.js';
 import { SOLVERS as WORKER_SOLVERS, assignWorkers } from './workers/parallel.js';
 
 export const SOLVERS = { hungarian: Hungarian, hungarianGreedy: HungarianGreedy, geometric: Geometric };
@@ -43,17 +49,24 @@ const [variant] = option('variant', ['js']);
 const datasets = option('dataset', Object.keys(DATASETS));
 const sizes = option('n', SIZES, Number);
 const presets = option('preset', ['fast', 'balanced', 'quality']);
-const solvers = option('solver', variant === 'js' ? Object.keys(SOLVERS) : ['hungarian', 'geometric']);
+const defaultSolvers = { js: Object.keys(SOLVERS), webgpu: ['geometric'] }[variant] ?? ['hungarian', 'geometric'];
+const solvers = option('solver', defaultSolvers);
 const threadCounts = option('threads', [1], Number);
 const [runs] = option('runs', [5], Number);
+const [dataDir] = option('data', [undefined]);
 
 // One whole assign() call of the chosen variant (async, as the workers variant is).
 const wasm = variant.startsWith('wasm') ? await loadWasm({ simd: variant === 'wasmSimd' }) : null;
+const device = variant === 'webgpu' ? await getDevice() : null;
 const ASSIGN = {
   js: (P, preset, solver) => assign(P, { preset, solver: SOLVERS[solver] }),
   workers: (P, preset, solver, threads) => assignWorkers(P, { preset, solver: WORKER_SOLVERS[solver], threads }),
   wasm: (P, preset, solver) => assignWasm(wasm, P, { preset, solver }),
   wasmSimd: (P, preset, solver) => assignWasm(wasm, P, { preset, solver }),
+  webgpu: (P, preset, solver) => {
+    if (solver !== 'geometric') throw new Error('the webgpu variant has the geometric solver only');
+    return assignWebGPU(P, { preset, device });
+  },
 };
 if (!(variant in ASSIGN)) throw new Error(`--variant must be one of ${Object.keys(ASSIGN).join(', ')}`);
 
@@ -74,18 +87,20 @@ const merge = (row) => {
 if (!process.argv.includes('--report')) {
   for (const dataset of datasets) {
     for (const n of sizes) {
-      const P = loadPoints(dataset, n);
+      const P = loadPoints(dataset, n, dataDir);
       for (const preset of presets) {
         for (const solver of solvers) {
           for (const threads of variant === 'workers' ? threadCounts : [1]) {
             const run = () => ASSIGN[variant](P, preset, solver, threads);
             await run(); // warmup: JIT and caches
             const times = [];
+            const solveTimes = []; // webgpu: the schedule alone, without upload and readback
             let result;
             for (let i = 0; i < runs; i++) {
               const t0 = performance.now();
               result = await run();
               times.push((performance.now() - t0) / 1000);
+              if (result.solveSeconds != null) solveTimes.push(result.solveSeconds);
             }
             const row = {
               runtime,
@@ -100,6 +115,7 @@ if (!process.argv.includes('--report')) {
               times,
               costPerN: result.meanSqDisplacement,
             };
+            if (solveTimes.length) Object.assign(row, { solveSeconds: median(solveTimes), capped: result.capped });
             merge(row);
             console.log(
               `${runtime} ${variant.padEnd(8)} ${dataset.padEnd(16)} ${String(n).padStart(7)} ` +

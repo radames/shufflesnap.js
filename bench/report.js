@@ -86,6 +86,7 @@ node bench/run.js; bun bench/run.js; deno run -A bench/run.js
 # variants (last section), e.g.
 node bench/run.js --variant workers --threads 1,2,4,8,10 --dataset uniform,gaussianMixture --n 100000 --preset balanced --runs 3
 node bench/run.js --variant wasm ...; node bench/run.js --variant wasmSimd ...
+deno run -A bench/run.js --variant webgpu --n 10000,100000 --preset balanced --runs 3
 \`\`\`
 `);
 
@@ -191,6 +192,7 @@ solvers are opt-in through \`assign(points, { solver })\` from \`bench/solvers/\
   );
   out.push('\n`hungarianGreedy` reuses the arrays of `Hungarian` but repeats its augmenting loop.');
   out.push(...variantsSection(allRows, threads));
+  out.push(...webgpuSection(allRows, threads));
   out.push('');
 
   writeFileSync(OUT, out.join('\n'));
@@ -207,7 +209,7 @@ const SHIP = 2; // a variant ships as an opt-in import only if it is this much f
 
 function variantsSection(allRows, nativeThreads) {
   const find = (q) => allRows.find(matches(q));
-  const variants = allRows.filter((r) => variantOf(r) !== 'js' && r.runtime !== 'native');
+  const variants = allRows.filter((r) => !['js', 'webgpu'].includes(variantOf(r)) && r.runtime !== 'native');
   if (!variants.length) return [];
   const runtimes = RUNTIMES.filter((rt) => variants.some((r) => r.runtime === rt));
   // Every (n, preset, dataset, solver) a variant was measured on, in a stable order.
@@ -370,5 +372,133 @@ So ${passed.length ? passed.join('; ') : 'no variant'} would qualify as an opt-i
       'spare, so an opt-in import would take the thread count as an option.) The public exports are unchanged ' +
       'for now: shipping is a separate decision.',
   );
+  return out;
+}
+
+// ---- WebGPU (bench/webgpu/) ----
+
+function webgpuSection(allRows, nativeThreads) {
+  const gpu = allRows.filter((r) => r.variant === 'webgpu');
+  if (!gpu.length) return [];
+  gpu.sort(
+    (a, b) =>
+      a.n - b.n ||
+      PRESETS.indexOf(a.preset) - PRESETS.indexOf(b.preset) ||
+      a.dataset.localeCompare(b.dataset) ||
+      a.runtime.localeCompare(b.runtime),
+  );
+  // What to compare with: the same configuration with the geometric solver, from the same
+  // runtime if measured there, else from node (marked *; node and Deno JS times are within ~10%).
+  const compare = (r, variant, threads = 1) => {
+    const c = { variant, threads, n: r.n, preset: r.preset, dataset: r.dataset, solver: 'geometric' };
+    const like = (runtime) => allRows.find((x) => matches({ ...c, runtime })({ variant: 'js', ...x }));
+    const same = like(r.runtime);
+    if (same) return { row: same, mark: '' };
+    const node = like('node');
+    return node ? { row: node, mark: '*' } : null;
+  };
+  const jsOf = (r) => compare(r, 'js');
+  const show = (o) => (o ? `${fmt(o.row.seconds)}${o.mark}` : '–');
+  const speed = (base, r) => (base ? ratio(base.row.seconds / r.seconds) : '–');
+
+  const body = [];
+  const costs = [];
+  for (const r of gpu) {
+    const js = jsOf(r);
+    const workers = compare(r, 'workers', 10);
+    const nat = allRows.find(
+      matches({
+        runtime: 'native',
+        threads: nativeThreads,
+        n: r.n,
+        preset: r.preset,
+        dataset: r.dataset,
+        solver: 'geometric',
+      }),
+    );
+    body.push([
+      r.runtime,
+      `${r.n.toLocaleString('en-US')} ${r.preset}`,
+      r.dataset,
+      fmt(r.seconds),
+      fmt(r.solveSeconds),
+      show(js),
+      speed(js, r),
+      show(workers),
+      fmt(nat?.seconds),
+      nat ? ratio(r.seconds / nat.seconds) : '–',
+    ]);
+    const gap = js ? (r.costPerN - js.row.costPerN) / js.row.costPerN : null;
+    costs.push([
+      `${r.n.toLocaleString('en-US')} ${r.preset}`,
+      r.dataset,
+      r.costPerN.toFixed(4),
+      js ? `${js.row.costPerN.toFixed(4)}${js.mark}` : '–',
+      gap == null ? '–' : `${gap >= 0 ? '+' : ''}${(gap * 100).toFixed(4)}%`,
+      r.capped ? 'yes' : 'no',
+    ]);
+  }
+
+  const out = [
+    `\n## WebGPU
+
+\`bench/webgpu/\`: the whole schedule on the GPU, one compute dispatch per phase, written in plain
+WGSL (\`snap.wgsl\`) with a small driver (\`snap_webgpu.js\`). Points, cells and the assignment are
+uploaded once and stay on the GPU; the only readbacks are the moved counters, once per 4 rounds
+of the last (stride-1) stage, to see when it is stable, and \`pos\` at the end. One workgroup of 64
+threads solves one window: the window's cells are dealt out to the threads, the solver state is in
+workgroup memory, and every step of a shortest-path search finds the closest column with two
+\`atomicMin\` calls. The solver is the Hungarian method with the warm start of the \`geometric\`
+solver (quantile duals, then greedy matching), with costs computed from the coordinates in f32,
+relative to the middle of the window. A window takes its new assignment only if it gains more than
+1e-5 of its cost (f32 noise is below that). So it is not the core's result cell for cell: the tests
+(\`test/webgpu.test.js\`) check a valid assignment and a cost within 0.1% of the core's.
+
+- total: one whole \`assignWebGPU()\` call, like the other rows (upload and readback included; the
+  shader is compiled during the warmup). solve: the schedule alone, from the first dispatch until
+  the GPU is idle, without the upload and the final readback.
+- Compared with: JS single thread (speedup = its time over webgpu total), JS workers with 10
+  threads, and upstream native with ${nativeThreads} threads (webgpu / native = webgpu total over native
+  time; below 1 means faster), all with the \`geometric\` solver. * = measured in node, as this
+  runtime has no such row.
+`,
+    table(
+      [
+        'runtime',
+        'N, preset',
+        'dataset',
+        'webgpu total',
+        'webgpu solve',
+        'JS 1 thread',
+        'speedup',
+        'JS workers 10',
+        `native ${nativeThreads} threads`,
+        'webgpu / native',
+      ],
+      body,
+    ),
+    '\n### WebGPU cost/N against the JS core\n',
+    table(['N, preset', 'dataset', 'webgpu', 'JS geometric', 'difference', 'round cap hit'], costs),
+  ];
+
+  // Shipping rule, as for the other variants: at 100,000 points, every measured dataset and
+  // preset must be at least SHIP times faster than single-threaded JS.
+  const speedups = gpu
+    .filter((r) => r.n === 100_000)
+    .map((r) => ({ r, base: jsOf(r) }))
+    .filter((x) => x.base)
+    .map(({ r, base }) => ({ r, x: base.row.seconds / r.seconds }));
+  if (speedups.length) {
+    const worst = speedups.reduce((a, b) => (b.x < a.x ? b : a));
+    const best = speedups.reduce((a, b) => (b.x > a.x ? b : a));
+    const pass = worst.x >= SHIP;
+    const name = (s) => `${s.r.dataset} ${s.r.preset}`;
+    out.push(`\n### What the shipping rule implies for WebGPU
+
+At 100,000 points WebGPU is ${ratio(worst.x)} (${name(worst)}) to ${ratio(best.x)} (${name(best)}) faster than the
+default (single-threaded JS, \`geometric\`), total time against total time: it **${pass ? 'passes' : 'does not pass'}**
+the ${SHIP}x rule${pass ? ', so it would qualify as `shufflesnap/webgpu`' : ' and stays in `bench/`'}. The public exports are
+unchanged: shipping is a separate decision.`);
+  }
   return out;
 }

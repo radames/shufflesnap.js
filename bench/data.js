@@ -8,6 +8,7 @@
 //   node bench/data.js            writes every dataset at every size (skips existing files)
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 import { sfc32 } from '../src/random.js';
@@ -61,15 +62,15 @@ export const DATASETS = {
   },
 };
 
-export const dataPath = (name, n) => `${DATA_DIR}${name}-${n}.f64`;
+export const dataPath = (name, n, dir = DATA_DIR) => join(dir, `${name}-${n}.f64`);
 
-/** Points of one dataset (flat Float64Array), generated and saved on first use. */
-export function loadPoints(name, n) {
-  const path = dataPath(name, n);
+/** Points of one dataset (flat Float64Array), generated and saved in `dir` on first use. */
+export function loadPoints(name, n, dir = DATA_DIR) {
+  const path = dataPath(name, n, dir);
   if (!existsSync(path)) {
     const seed = Object.keys(DATASETS).indexOf(name) * 1000 + Math.log10(n);
     const P = DATASETS[name](n, sfc32(seed));
-    mkdirSync(DATA_DIR, { recursive: true });
+    mkdirSync(dir, { recursive: true });
     writeFileSync(path, new Uint8Array(P.buffer)); // this machine is little-endian
   }
   const bytes = readFileSync(path);

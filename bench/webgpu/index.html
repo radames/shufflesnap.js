@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- The WebGPU variant in a browser. Serve the repository root over http (for example
+     `npx http-server .` or `deno run -A jsr:@std/http/file-server`) and open /bench/webgpu/. -->
+<meta charset="utf-8" />
+<title>ShuffleSnap WebGPU</title>
+<p>
+  <label>points <input id="n" type="number" value="100000" /></label>
+  <label
+    >preset
+    <select id="preset">
+      <option>fast</option>
+      <option selected>balanced</option>
+      <option>quality</option>
+    </select>
+  </label>
+  <button id="run">run</button>
+</p>
+<pre id="out"></pre>
+<script type="module">
+  import { assignWebGPU, getDevice } from './snap_webgpu.js';
+  import { sfc32 } from '../../src/random.js';
+
+  const out = document.getElementById('out');
+  const log = (line) => (out.textContent += line + '\n');
+  let device;
+  document.getElementById('run').onclick = async () => {
+    try {
+      device ??= await getDevice();
+      const n = Number(document.getElementById('n').value);
+      const preset = document.getElementById('preset').value;
+      const random = sfc32(1);
+      const points = Float64Array.from({ length: 2 * n }, () => random()); // uniform
+      for (const run of ['first (compiles the shader)', 'second']) {
+        const t0 = performance.now();
+        const r = await assignWebGPU(points, { preset, device });
+        const total = (performance.now() - t0) / 1000;
+        const used = new Uint8Array(r.grid.nCells);
+        const injective = r.cell.every((c) => !used[c] && (used[c] = 1));
+        log(
+          `${n} uniform, ${preset}, ${run}: ${total.toFixed(3)} s total, ${r.solveSeconds.toFixed(3)} s solve, ` +
+            `cost/N ${r.meanSqDisplacement.toFixed(4)}, ${r.phases} phases, injective ${injective}, capped ${r.capped}`,
+        );
+      }
+    } catch (e) {
+      log(String(e));
+    }
+  };
+  if (new URLSearchParams(location.search).has('run')) document.getElementById('run').click(); // ?run: start at once
+</script>
