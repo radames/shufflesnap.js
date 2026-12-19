@@ -5,9 +5,24 @@
   "type": "module",
   "main": "./index.js",
   "exports": "./index.js",
-  "files": ["index.js"],
-  "keywords": ["grid", "assignment", "umap", "tsne", "layout", "linear-assignment"],
+  "files": [
+    "index.js"
+  ],
+  "keywords": [
+    "grid",
+    "assignment",
+    "umap",
+    "tsne",
+    "layout",
+    "linear-assignment"
+  ],
   "author": "Radames Ajna",
+  "contributors": [
+    {
+      "name": "Kyle McDonald",
+      "url": "https://github.com/kylemcdonald"
+    }
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
