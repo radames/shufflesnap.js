@@ -4,9 +4,16 @@
   "description": "JavaScript port of ShuffleSnap: point-to-grid assignment (UMAP/t-SNE layouts to image grids) by strided windowed exact reassignment.",
   "type": "module",
   "main": "./index.js",
-  "exports": "./index.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
   "files": [
-    "index.js"
+    "index.js",
+    "index.d.ts",
+    "src"
   ],
   "keywords": [
     "grid",
@@ -27,5 +34,12 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/radames/shufflesnap.js.git"
+  },
+  "types": "./index.d.ts",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
