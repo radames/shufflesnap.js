@@ -1,7 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { Grid, assign, buildSchedule, runSchedule, totalCost, randomCells, sfc32 } from '../index.js';
+import {
+  Geometric,
+  Grid,
+  Hungarian,
+  assign,
+  buildSchedule,
+  runSchedule,
+  totalCost,
+  randomCells,
+  sfc32,
+} from '../index.js';
 
 function assertInjective(cell, nCells) {
   const used = new Uint8Array(nCells);
@@ -111,32 +121,49 @@ test('timeBudget: 0 returns the start unfinished', () => {
   assertInjective(quick.cell, quick.grid.nCells);
 });
 
-// Exact parity with Python shufflesnap.run_schedule(..., solver="hungarian", threads=1)
-// from the same start (fixtures written by test/fixtures/generate.py).
+// Exact parity with Python shufflesnap.run_schedule(..., threads=1) from the same start, with
+// both window solvers (fixtures written by test/fixtures/generate.py). The ties_* fixtures
+// have many exactly tied windows, where upstream's two solvers keep different optima, so
+// they check that each port breaks ties as its upstream solver does.
 const dir = new URL('./fixtures/', import.meta.url);
+const PARITY_SOLVERS = [
+  { name: 'hungarian', solver: Hungarian, expected: 'expected', cost: 'cost' },
+  { name: 'geometric', solver: Geometric, expected: 'expected_geometric', cost: 'cost_geometric' },
+];
 for (const file of readdirSync(dir).filter((f) => f.startsWith('parity_'))) {
-  test(`exact parity with upstream: ${file}`, () => {
-    const fx = JSON.parse(readFileSync(new URL(file, dir)));
-    const grid = Grid.fromMask(fx.mask, fx.width, fx.height, { pitch: fx.pitch });
-    const stages = buildSchedule(grid.width, grid.height, {
-      window: fx.window,
-      schedule: 'geometric',
-      ratio: Math.SQRT2,
-    });
+  const fx = JSON.parse(readFileSync(new URL(file, dir)));
+  const grid = Grid.fromMask(fx.mask, fx.width, fx.height, { pitch: fx.pitch });
+  const stages = buildSchedule(grid.width, grid.height, {
+    window: fx.window,
+    schedule: 'geometric',
+    ratio: Math.SQRT2,
+  });
+
+  test(`schedule of the parity fixture: ${file}`, () => {
     assert.deepEqual(
       stages.map((s) => [s.sx, s.sy, s.rounds === Infinity ? -1 : s.rounds, +s.untilStable]),
       fx.stages,
     );
-    const P = Float64Array.from(fx.points);
-    const pos = Int32Array.from(fx.start);
-    const { finished } = runSchedule(P, grid, pos, stages, { window: fx.window });
-    assert.ok(finished);
-    const mismatches = pos.reduce((n, c, i) => n + (c !== fx.expected[i]), 0);
-    assert.equal(mismatches, 0, `${mismatches} of ${pos.length} points differ`);
-    assert.ok(Math.abs(totalCost(P, grid, pos) - fx.cost) <= 1e-9 * fx.cost);
+  });
 
-    // assign() with normalize "none" and the same explicit start gives the same cells.
+  for (const { name, solver, expected, cost } of PARITY_SOLVERS) {
+    test(`exact parity with upstream, solver ${name}: ${file}`, () => {
+      const P = Float64Array.from(fx.points);
+      const pos = Int32Array.from(fx.start);
+      const { finished } = runSchedule(P, grid, pos, stages, { window: fx.window, solver });
+      assert.ok(finished);
+      const mismatches = pos.reduce((n, c, i) => n + (c !== fx[expected][i]), 0);
+      assert.equal(mismatches, 0, `${mismatches} of ${pos.length} points differ`);
+      assert.ok(Math.abs(totalCost(P, grid, pos) - fx[cost]) <= 1e-9 * fx[cost]);
+
+      // assign() with normalize "none" and the same explicit start gives the same cells.
+      const r = assign(fx.points, { grid, window: fx.window, normalize: 'none', init: fx.start, solver });
+      assert.deepEqual(Array.from(r.cell), fx[expected]);
+    });
+  }
+
+  test(`the default solver is geometric: ${file}`, () => {
     const r = assign(fx.points, { grid, window: fx.window, normalize: 'none', init: fx.start });
-    assert.deepEqual(Array.from(r.cell), fx.expected);
+    assert.deepEqual(Array.from(r.cell), fx.expected_geometric);
   });
 }

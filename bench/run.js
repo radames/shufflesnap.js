@@ -5,11 +5,11 @@
 //   bun bench/run.js ...          deno run -A bench/run.js ...
 //   node bench/run.js --report    only rewrite BENCHMARKS.md from bench/results.json
 //
-// --variant times one of the variants in bench/ instead of the core (default js):
-//   --variant workers --threads 1,2,4,8,10   phases split across threads (bench/workers/)
+// --variant times another implementation instead of the core (default js):
+//   --variant workers --threads 1,2,4,8,10   shufflesnap/workers (src/workers/)
 //   --variant wasm | wasmSimd                phase loop and solver in WASM (bench/wasm/)
-//   --variant webgpu                         one GPU dispatch per phase (bench/webgpu/; Deno
-//                                            or another runtime with navigator.gpu)
+//   --variant webgpu                         shufflesnap/webgpu (src/webgpu/; Deno or
+//                                            another runtime with navigator.gpu)
 // The variants have the hungarian and geometric solvers only (webgpu: geometric only, as
 // its window solver is the Hungarian method with the geometric warm start).
 // --data <dir> reads (and generates) the inputs there instead of bench/data/, e.g. for
@@ -24,14 +24,14 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import process from 'node:process';
 import { assign } from '../index.js';
+import { Geometric } from '../src/geometric.js';
 import { Hungarian } from '../src/lap.js';
+import { assign as assignWebGPU, getDevice } from '../src/webgpu/index.js';
+import { assign as assignWorkers } from '../src/workers/index.js';
 import { DATASETS, SIZES, loadPoints } from './data.js';
 import { writeReport } from './report.js';
-import { Geometric } from './solvers/geometric.js';
 import { HungarianGreedy } from './solvers/hungarian_greedy.js';
 import { loadWasm, assignWasm } from './wasm/snap_wasm.js';
-import { assignWebGPU, getDevice } from './webgpu/snap_webgpu.js';
-import { SOLVERS as WORKER_SOLVERS, assignWorkers } from './workers/parallel.js';
 
 export const SOLVERS = { hungarian: Hungarian, hungarianGreedy: HungarianGreedy, geometric: Geometric };
 const RESULTS = new URL('./results.json', import.meta.url);
@@ -60,7 +60,7 @@ const wasm = variant.startsWith('wasm') ? await loadWasm({ simd: variant === 'wa
 const device = variant === 'webgpu' ? await getDevice() : null;
 const ASSIGN = {
   js: (P, preset, solver) => assign(P, { preset, solver: SOLVERS[solver] }),
-  workers: (P, preset, solver, threads) => assignWorkers(P, { preset, solver: WORKER_SOLVERS[solver], threads }),
+  workers: (P, preset, solver, threads) => assignWorkers(P, { preset, solver: SOLVERS[solver], threads }),
   wasm: (P, preset, solver) => assignWasm(wasm, P, { preset, solver }),
   wasmSimd: (P, preset, solver) => assignWasm(wasm, P, { preset, solver }),
   webgpu: (P, preset, solver) => {

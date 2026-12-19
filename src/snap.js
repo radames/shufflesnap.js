@@ -7,10 +7,11 @@
 // total cost never increases.
 //
 // Ports upstream run_schedule / run_phase (_core.cpp) single-threaded. The window
-// solver is the plain Hungarian method unless another is passed (see lap.js).
+// solver is Geometric (geometric.js) unless another is passed, e.g. the plain
+// Hungarian method of lap.js, which is shorter and slower but finds the same optimum.
 
 import { Grid } from './grid.js';
-import { Hungarian } from './lap.js';
+import { Geometric } from './geometric.js';
 import { MODES, normalizePoints, toFlatPoints } from './normalize.js';
 import { randomCells } from './random.js';
 import { PRESETS, buildSchedule, defaultOffsets } from './schedule.js';
@@ -51,7 +52,7 @@ export function makeWorkspace(w, Solver) {
 /**
  * Solve windows `from` .. `to - 1` of one tiling. The windows of a tiling are disjoint,
  * so their order does not matter, and disjoint ranges of the same tiling may be solved
- * at the same time by different threads (see bench/workers/) with identical results.
+ * at the same time by different threads (see workers/) with identical results.
  *
  * `state` holds the points P, the cell centers cx, cy, the assignment occ / pos, the
  * change stamps and the window workspace ws (from makeWorkspace).
@@ -112,7 +113,7 @@ export function solveWindows(state, windows, lastSolved, phaseId, from, to, dead
     }
     let current = 0;
     for (let r = 0; r < k; r++) current += cost[r * m + curCol[r]];
-    // The coordinates are for solvers that use the window's geometry; Hungarian ignores them.
+    // The coordinates are for solvers that use the window's geometry (Geometric); Hungarian ignores them.
     const best = solver.solve(cost, k, m, newCol, pointXY, cellXY);
     solved++;
     lastSolved[win] = phaseId;
@@ -138,7 +139,7 @@ export function solveWindows(state, windows, lastSolved, phaseId, from, to, dead
 }
 
 /**
- * Check the arguments of runSchedule (also used by the variants in bench/) and return
+ * Check the arguments of runSchedule (also used by workers/, webgpu/ and bench/) and return
  * occ, the inverse of pos: the point in each cell, or -1.
  */
 export function checkStart(P, grid, pos, stages, window, timeBudget) {
@@ -172,7 +173,7 @@ export function checkStart(P, grid, pos, stages, window, timeBudget) {
  * Options: window (side, 1..32), offsets (the tilings of one round, default
  * defaultOffsets(window)), timeBudget (seconds; the best assignment so far is kept when it
  * runs out), onPhase (called after every phase with its counts, e.g. to trace the cost),
- * solver (window solver class, default Hungarian; see lap.js for the interface).
+ * solver (window solver class, default Geometric; see lap.js for the interface).
  *
  * @returns {{finished: boolean}} finished is false if the time budget ran out first
  */
@@ -181,7 +182,7 @@ export function runSchedule(
   grid,
   pos,
   stages,
-  { window = 6, offsets = defaultOffsets(window), timeBudget = null, onPhase = null, solver = Hungarian } = {},
+  { window = 6, offsets = defaultOffsets(window), timeBudget = null, onPhase = null, solver = Geometric } = {},
 ) {
   const t0 = performance.now();
   const occ = checkStart(P, grid, pos, stages, window, timeBudget);
@@ -225,15 +226,15 @@ export function runSchedule(
  *   init        "random" (default) or an explicit start: one distinct cell id per point
  *   timeBudget  seconds for the whole call; when it runs out the best assignment so far
  *               is returned with finished = false
- *   solver      window solver class (default Hungarian); every solver gives an optimal
- *               window, so this changes the speed, not the quality
+ *   solver      window solver class: Geometric (default) or Hungarian. Both give an
+ *               optimal window, so this changes the speed, not the quality
  */
 export function assign(points, options = {}) {
   const job = prepareAssign(points, options);
   const { finished } = runSchedule(job.P, job.grid, job.pos, job.stages, {
     window: job.window,
     timeBudget: job.timeBudget,
-    solver: options.solver ?? Hungarian,
+    solver: options.solver ?? Geometric,
   });
   return assignResult(job, finished);
 }
@@ -241,7 +242,7 @@ export function assign(points, options = {}) {
 /**
  * Everything assign() does before the schedule runs: check the options, normalize the
  * points, pick the start and build the stages. `timeBudget` is what is left of it.
- * Split out so that the variants in bench/ can run their own schedule in between.
+ * Split out so that workers/, webgpu/ and bench/ can run their own schedule in between.
  */
 export function prepareAssign(
   points,

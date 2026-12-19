@@ -6,7 +6,9 @@ Run once from the repo root (the JSON files are checked in):
 
 Writes test/fixtures/schedules.json (build_schedule tables) and one parity_*.json per
 case: points already in grid units, a start assignment, and the cells upstream returns
-from that start with the plain Hungarian window solver on one thread.
+from that start on one thread, with each window solver: the plain Hungarian method
+(`expected`, `cost`) and upstream's default geometric solver (`expected_geometric`,
+`cost_geometric`).
 """
 import json
 import math
@@ -47,15 +49,18 @@ def parity_case(name, mask, n, window, points, seed, pitch=(1.0, 1.0)):
     rng = np.random.default_rng(seed)
     start = rng.permutation(grid.n_cells)[:n].astype(np.int32)
     stages = ss.build_schedule(grid.width, grid.height, window, "geometric", ratio=SQRT2)
-    pos = start.copy()
-    _, finished = ss.run_schedule(points, grid, pos, stages, window=window, solver="hungarian", threads=1)
-    assert finished
     C = grid.centers
-    cost = float(((points - C[pos]) ** 2).sum())
+    result = {}
+    for solver in ("hungarian", "geometric"):
+        pos = start.copy()
+        _, finished = ss.run_schedule(points, grid, pos, stages, window=window, solver=solver, threads=1)
+        assert finished
+        result[solver] = (pos.tolist(), float(((points - C[pos]) ** 2).sum()))
     return dict(name=name, width=grid.width, height=grid.height, pitch=list(pitch),
                 mask=mask.astype(np.uint8).ravel().tolist(), window=window,
-                stages=stage_rows(stages), points=points.ravel().tolist(),
-                start=start.tolist(), expected=pos.tolist(), cost=cost)
+                stages=stage_rows(stages), points=points.ravel().tolist(), start=start.tolist(),
+                expected=result["hungarian"][0], cost=result["hungarian"][1],
+                expected_geometric=result["geometric"][0], cost_geometric=result["geometric"][1])
 
 
 def main():
@@ -94,9 +99,28 @@ def main():
     pts = np.column_stack([rng.uniform(0, W - 1, n), rng.beta(2, 5, n) * (H - 1)])
     cases.append(parity_case("rect64x52_surplus_w8", np.ones((H, W), bool), n, 8, pts, 5))
 
+    # Exact ties: points on whole and half cell coordinates, so many windows have several
+    # optimal assignments and the two solvers' tie-breaking decides which one is kept
+    # (upstream's hungarian and geometric results differ on these, unlike on the cases above).
+    W, H = 36, 30
+    pts = (rng.integers(0, W // 3, size=(W * H, 2)) * 3).astype(float)
+    cases.append(parity_case("ties_lattice_w8", np.ones((H, W), bool), W * H, 8, pts, 6))
+
+    n = 800
+    pts = rng.integers(0, 2 * W, size=(n, 2)) / 2.0
+    pts[:, 1] = np.minimum(pts[:, 1], H - 1)
+    cases.append(parity_case("ties_halves_surplus_w8", np.ones((H, W), bool), n, 8, pts, 7))
+
+    locs = np.array([[5, 5], [30, 5], [18, 15], [5, 25], [30, 25]], float)
+    pts = locs[rng.integers(0, 5, 900)]
+    cases.append(parity_case("ties_clusters_w12", np.ones((H, W), bool), 900, 12, pts, 8))
+
     for c in cases:
         (OUT / f"parity_{c['name']}.json").write_text(json.dumps(c))
-        print(c["name"], c["width"], c["height"], len(c["start"]), "cost/N", c["cost"] / len(c["start"]))
+        n = len(c["start"])
+        same = sum(a == b for a, b in zip(c["expected"], c["expected_geometric"]))
+        print(c["name"], c["width"], c["height"], n, "cost/N hungarian", c["cost"] / n,
+              "geometric", c["cost_geometric"] / n, f"same cells {same}/{n}")
 
 
 if __name__ == "__main__":

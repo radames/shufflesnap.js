@@ -8,7 +8,16 @@
     ".": {
       "types": "./index.d.ts",
       "default": "./index.js"
-    }
+    },
+    "./workers": {
+      "types": "./src/workers/index.d.ts",
+      "default": "./src/workers/index.js"
+    },
+    "./webgpu": {
+      "types": "./src/webgpu/index.d.ts",
+      "default": "./src/webgpu/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "index.js",

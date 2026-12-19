@@ -1,9 +1,9 @@
-// The faster window solvers in bench/solvers/ must be exact: same optimal cost as Hungarian.
+// The faster window solvers (Geometric, the default, and HungarianGreedy in bench/solvers/)
+// must be exact: same optimal cost as Hungarian.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Grid, Hungarian, assign, sfc32 } from '../index.js';
+import { Geometric, Grid, Hungarian, assign, sfc32 } from '../index.js';
 import { HungarianGreedy } from '../bench/solvers/hungarian_greedy.js';
-import { Geometric } from '../bench/solvers/geometric.js';
 
 const SOLVERS = { HungarianGreedy, Geometric };
 
@@ -120,8 +120,8 @@ test('assign gives the same cost with every solver', () => {
     },
   ];
   for (const { points, opts } of cases) {
-    const reference = assign(points, opts);
-    for (const Solver of Object.values(SOLVERS)) {
+    const reference = assign(points, { ...opts, solver: Hungarian });
+    for (const Solver of [Geometric, HungarianGreedy]) {
       const result = assign(points, { ...opts, solver: Solver });
       assert.ok(
         Math.abs(result.cost - reference.cost) <= 1e-9 * reference.cost,

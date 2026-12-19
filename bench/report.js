@@ -9,7 +9,7 @@ const PRESETS = ['fast', 'balanced', 'quality'];
 const SOLVERS = [
   { name: 'hungarian', file: 'src/lap.js' },
   { name: 'hungarianGreedy', file: 'bench/solvers/hungarian_greedy.js' },
-  { name: 'geometric', file: 'bench/solvers/geometric.js' },
+  { name: 'geometric', file: 'src/geometric.js' },
 ];
 const RULE = 1.3; // default = simplest solver within this factor of the fastest
 
@@ -159,8 +159,9 @@ Time of each JS solver over the fastest JS solver in the same runtime and config
     `\n### What the default rule implies\n\nThe library default should be the simplest solver within ${RULE}x of the fastest JS solver.\n`,
   );
   out.push(verdicts.join('\n'));
-  out.push(`\nThis report only applies the rule; \`assign()\` still defaults to \`hungarian\`, and the other
-solvers are opt-in through \`assign(points, { solver })\` from \`bench/solvers/\`.`);
+  out.push(`\nFollowing this rule, \`assign()\` defaults to \`geometric\` (\`src/geometric.js\`); \`Hungarian\` stays
+exported as the short reference solver (\`assign(points, { solver: Hungarian })\`), and \`hungarianGreedy\`
+stays in \`bench/solvers/\`.`);
 
   out.push('\n## Quality (cost/N)\n');
   out.push(
@@ -198,7 +199,7 @@ solvers are opt-in through \`assign(points, { solver })\` from \`bench/solvers/\
   writeFileSync(OUT, out.join('\n'));
 }
 
-// ---- Parallel and compiled variants (bench/workers/, bench/wasm/) ----
+// ---- Parallel and compiled variants (src/workers/, bench/wasm/) ----
 
 const solverRank = (name) => SOLVERS.findIndex((s) => s.name === name);
 const WASM_BUILDS = [
@@ -225,13 +226,16 @@ function variantsSection(allRows, nativeThreads) {
   const out = [
     `\n## Parallel and compiled variants
 
-Two variants of the same algorithm, kept in \`bench/\` (not exported by the library). Both are tested to
-return exactly the cells of single-threaded \`runSchedule\` from the same start, so only time differs.
+Two variants of the same algorithm. Both are tested to return exactly the cells of single-threaded
+\`runSchedule\` from the same start, so only time differs.
 
-- **workers** (\`bench/workers/\`): the windows of one phase are disjoint, so a team of threads solves them
-  over \`SharedArrayBuffer\` (claiming chunks of 8 windows from an \`Atomics\` counter) and meets at an
-  \`Atomics\` barrier at the end of the phase. "threads" counts the calling thread, which works too, as
-  upstream does; threads are started once per call and included in the time.
+- **workers** (\`src/workers/\`, shipped as \`shufflesnap/workers\`): the windows of one phase are disjoint,
+  so a team of threads solves them over \`SharedArrayBuffer\` (claiming chunks of 8 windows from an
+  \`Atomics\` counter) and meets at an \`Atomics\` barrier at the end of the phase. "threads" is the number
+  of worker threads, all of which solve windows; one of them also runs the schedule, so the caller's
+  thread stays free. Threads are started once per call and included in the time. (Rows measured before
+  the move counted the calling thread as one of the threads; the number of threads solving windows is
+  the same.)
 - **wasm** (\`bench/wasm/\`): the loop over one phase's windows and both window solvers, ported line by
   line to Rust (\`no_std\`, raw exports), \`wasm32-unknown-unknown\`, \`wasm-opt -O3\`; the schedule loop
   stays in JS. "wasm + simd128" is the same source built with \`-C target-feature=+simd128\`.
@@ -367,15 +371,14 @@ those speedups is at least ${SHIP}x.
   out.push(lines.join('\n'));
   out.push(
     `
-So ${passed.length ? passed.join('; ') : 'no variant'} would qualify as an opt-in import, and ` +
-      `${failed.length ? failed.join('; ') : 'none'} would stay in \`bench/\`. (Workers only help with threads to ` +
-      'spare, so an opt-in import would take the thread count as an option.) The public exports are unchanged ' +
-      'for now: shipping is a separate decision.',
+So ${passed.length ? passed.join('; ') : 'no variant'} qualify as an opt-in import, and ` +
+      `${failed.length ? failed.join('; ') : 'none'} would stay in \`bench/\`. Workers ship as ` +
+      '`shufflesnap/workers`, with the thread count as an option; WASM stays in `bench/wasm/`.',
   );
   return out;
 }
 
-// ---- WebGPU (bench/webgpu/) ----
+// ---- WebGPU (src/webgpu/) ----
 
 function webgpuSection(allRows, nativeThreads) {
   const gpu = allRows.filter((r) => r.variant === 'webgpu');
@@ -442,8 +445,8 @@ function webgpuSection(allRows, nativeThreads) {
   const out = [
     `\n## WebGPU
 
-\`bench/webgpu/\`: the whole schedule on the GPU, one compute dispatch per phase, written in plain
-WGSL (\`snap.wgsl\`) with a small driver (\`snap_webgpu.js\`). Points, cells and the assignment are
+\`src/webgpu/\` (shipped as \`shufflesnap/webgpu\`): the whole schedule on the GPU, one compute dispatch
+per phase, written in plain WGSL (\`shader.js\`) with a small driver (\`index.js\`). Points, cells and the assignment are
 uploaded once and stay on the GPU; the only readbacks are the moved counters, once per 4 rounds
 of the last (stride-1) stage, to see when it is stable, and \`pos\` at the end. One workgroup of 64
 threads solves one window: the window's cells are dealt out to the threads, the solver state is in
@@ -454,7 +457,7 @@ relative to the middle of the window. A window takes its new assignment only if 
 1e-5 of its cost (f32 noise is below that). So it is not the core's result cell for cell: the tests
 (\`test/webgpu.test.js\`) check a valid assignment and a cost within 0.1% of the core's.
 
-- total: one whole \`assignWebGPU()\` call, like the other rows (upload and readback included; the
+- total: one whole webgpu \`assign()\` call, like the other rows (upload and readback included; the
   shader is compiled during the warmup). solve: the schedule alone, from the first dispatch until
   the GPU is idle, without the upload and the final readback.
 - Compared with: JS single thread (speedup = its time over webgpu total), JS workers with 10
@@ -497,8 +500,7 @@ relative to the middle of the window. A window takes its new assignment only if 
 
 At 100,000 points WebGPU is ${ratio(worst.x)} (${name(worst)}) to ${ratio(best.x)} (${name(best)}) faster than the
 default (single-threaded JS, \`geometric\`), total time against total time: it **${pass ? 'passes' : 'does not pass'}**
-the ${SHIP}x rule${pass ? ', so it would qualify as `shufflesnap/webgpu`' : ' and stays in `bench/`'}. The public exports are
-unchanged: shipping is a separate decision.`);
+the ${SHIP}x rule${pass ? ', and ships as `shufflesnap/webgpu`' : ' and would stay out of the exports'}.`);
   }
   return out;
 }

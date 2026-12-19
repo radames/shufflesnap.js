@@ -1,4 +1,10 @@
-// WebGPU variant: runSchedule with every phase run as one compute dispatch (snap.wgsl).
+// shufflesnap/webgpu: assign() on the GPU, every phase one compute dispatch (shader.js).
+//
+// Results are f32, not cell for cell the CPU's. The GPU computes the costs in f32 where
+// the CPU versions use f64, so near-ties resolve differently and the result is a
+// different assignment of equally good cost (within about 2e-4 relative of the CPU's in
+// our measurements; test/webgpu.test.js allows 1e-3). Windows are at most 12 x 12 (all
+// presets fit), and there is no timeBudget: a dispatch cannot be stopped midway.
 //
 // The state (points, cell centres, occ, pos, change stamps) is uploaded once and stays on
 // the GPU. Window lists are built on the CPU by makeWindows, as in the core, and uploaded
@@ -8,33 +14,34 @@
 // stage, which runs until no point moves, reads the moved counters once per few rounds.
 // At the end only `pos` is read back.
 //
-// The GPU computes in f32, the core in f64, so the cells are not the core's: the result is
-// a valid assignment of about the same cost (see test/webgpu.test.js).
-//
-// Runs in Deno (`deno run -A`, navigator.gpu needs no flag in Deno 2.9) and in browsers;
-// it uses only WebGPU and fetch.
+// Needs navigator.gpu: browsers with WebGPU, and Deno (no flag needed in Deno 2.9).
+// Node and Bun have no WebGPU; there assign() throws.
 
-import { checkStart, prepareAssign, assignResult } from '../../src/snap.js';
-import { defaultOffsets } from '../../src/schedule.js';
-import { makeWindows } from '../../src/windows.js';
+import { checkStart, prepareAssign, assignResult } from '../snap.js';
+import { defaultOffsets } from '../schedule.js';
+import { makeWindows } from '../windows.js';
+import { SHADER } from './shader.js';
 
 const MAX_WINDOW = 12; // workgroup memory holds the state of one window of up to 144 cells
 const ROUNDS_PER_CHECK = 4; // stride-1 rounds between readbacks of the moved counters
 
+/** A GPUDevice from the default adapter; throws if this runtime or machine has no WebGPU. */
 export async function getDevice() {
-  const adapter = await globalThis.navigator?.gpu?.requestAdapter();
-  if (!adapter) throw new Error('WebGPU is not available');
+  if (!globalThis.navigator?.gpu) {
+    throw new Error('shufflesnap/webgpu: WebGPU is not available here (navigator.gpu is missing)');
+  }
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) throw new Error('shufflesnap/webgpu: WebGPU is not available here (no GPU adapter)');
   return adapter.requestDevice();
 }
 
 // The shader is compiled once per device and window side.
 const pipelines = new WeakMap();
-async function pipelineFor(device, window) {
+function pipelineFor(device, window) {
   if (!pipelines.has(device)) pipelines.set(device, new Map());
   const cache = pipelines.get(device);
   if (!cache.has(window)) {
-    const source = await (await fetch(new URL('./snap.wgsl', import.meta.url))).text();
-    const code = source.replace(/const W: u32 = \d+u;/, `const W: u32 = ${window}u;`);
+    const code = SHADER.replace(/const W: u32 = \d+u;/, `const W: u32 = ${window}u;`);
     const module = device.createShaderModule({ code });
     cache.set(window, device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'main' } }));
   }
@@ -42,14 +49,14 @@ async function pipelineFor(device, window) {
 }
 
 /**
- * Like runSchedule (src/snap.js) on the GPU: improves `pos` in place.
+ * Like runSchedule of the core, on the GPU: improves `pos` in place.
  * Options: window (2..12), offsets, maxRounds (cap on the rounds of a stage that runs until
  * stable; `capped` in the result says if it was hit), onPhase (called after every phase with
  * its counts and a copy of pos; reads back after every phase, so for tests only).
  * No time budget. Returns { finished, capped, phases, solveSeconds }: solveSeconds is the
  * schedule alone, without the first upload, the shader compile and the final readback.
  */
-export async function runScheduleWebGPU(
+export async function runSchedule(
   device,
   P,
   grid,
@@ -57,7 +64,7 @@ export async function runScheduleWebGPU(
   stages,
   { window = 6, offsets = defaultOffsets(window), maxRounds = 1000, onPhase = null } = {},
 ) {
-  if (!(window >= 2 && window <= MAX_WINDOW)) throw new Error(`the WebGPU variant needs window in [2, ${MAX_WINDOW}]`);
+  if (!(window >= 2 && window <= MAX_WINDOW)) throw new Error(`shufflesnap/webgpu needs window in [2, ${MAX_WINDOW}]`);
   const occ = checkStart(P, grid, pos, stages, window, null);
   const M = grid.nCells;
   const K = offsets.length;
@@ -183,12 +190,17 @@ export async function runScheduleWebGPU(
   return { finished: !capped, capped, phases: phaseId, solveSeconds };
 }
 
-/** assign() (src/snap.js) on the GPU. Extra options: device (default: getDevice()), maxRounds; no timeBudget. */
-export async function assignWebGPU(points, options = {}) {
-  if (options.timeBudget != null) throw new Error('the WebGPU variant has no time budget');
-  const job = prepareAssign(points, options);
+/**
+ * assign() of the core on the GPU, as a promise: same options (except timeBudget) and result
+ * fields, plus `capped`, `phases` and `solveSeconds`. Extra options: device (a GPUDevice to
+ * reuse; default getDevice()), maxRounds. `solver` is ignored: the GPU has its own (the
+ * Hungarian method with Geometric's warm start). The cells differ from the CPU's (f32).
+ */
+export async function assign(points, options = {}) {
+  if (options.timeBudget != null) throw new Error('shufflesnap/webgpu has no timeBudget');
   const device = options.device ?? (await getDevice());
-  const stats = await runScheduleWebGPU(device, job.P, job.grid, job.pos, job.stages, {
+  const job = prepareAssign(points, options);
+  const stats = await runSchedule(device, job.P, job.grid, job.pos, job.stages, {
     window: job.window,
     maxRounds: options.maxRounds,
   });

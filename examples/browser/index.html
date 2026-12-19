@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- shufflesnap/workers in a browser, checked cell for cell against the single-thread core,
+     and shufflesnap/webgpu (if the browser has WebGPU) checked for a valid, equally good result.
+     Open it through examples/browser/server.js (it sends the COOP/COEP headers that workers need),
+     or run it in headless Chrome with: node examples/browser/check.js -->
+<meta charset="utf-8" />
+<title>ShuffleSnap in the browser</title>
+<script type="importmap">
+  {
+    "imports": {
+      "shufflesnap": "/index.js",
+      "shufflesnap/workers": "/src/workers/index.js",
+      "shufflesnap/webgpu": "/src/webgpu/index.js"
+    }
+  }
+</script>
+<pre id="out"></pre>
+<script type="module">
+  import { Grid, Hungarian, assign, sfc32 } from 'shufflesnap';
+  import * as workers from 'shufflesnap/workers';
+  import * as webgpu from 'shufflesnap/webgpu';
+
+  const out = document.getElementById('out');
+  const lines = [];
+  const log = (line) => {
+    lines.push(line);
+    out.textContent += line + '\n';
+  };
+  const points = (n, seed) => {
+    const random = sfc32(seed);
+    return Float64Array.from({ length: 2 * n }, () => random());
+  };
+  const sameCells = (a, b) => a.cell.length === b.cell.length && a.cell.every((c, i) => c === b.cell[i]);
+
+  async function checkWorkers() {
+    let ok = crossOriginIsolated;
+    log(`crossOriginIsolated: ${crossOriginIsolated}`);
+    const cases = [
+      ['20,000 uniform, balanced, default threads', points(20_000, 1), { preset: 'balanced' }],
+      ['20,000 uniform, fast, 3 threads', points(20_000, 2), { preset: 'fast', threads: 3 }],
+      ['5,000 uniform, hungarian, 4 threads', points(5_000, 3), { solver: Hungarian, threads: 4 }],
+      // More cells than points, on a 90 x 70 grid with a hole in the middle.
+      [
+        '5,000 on a masked grid, 2 threads',
+        points(5_000, 4),
+        {
+          threads: 2,
+          grid: Grid.fromMask(
+            Array.from({ length: 90 * 70 }, (_, i) => Math.hypot((i % 90) - 45, Math.floor(i / 90) - 35) > 12),
+            90,
+            70,
+          ),
+        },
+      ],
+    ];
+    for (const [name, P, options] of cases) {
+      const core = assign(P, options);
+      // Count main-thread timer ticks during the call: the caller's thread must stay free.
+      let ticks = 0;
+      const timer = setInterval(() => ticks++, 5);
+      const t0 = performance.now();
+      const result = await workers.assign(P, options);
+      const ms = performance.now() - t0;
+      clearInterval(timer);
+      const same = sameCells(result, core) && result.finished;
+      ok &&= same;
+      log(
+        `workers ${name}: ${same ? 'same cells as the core' : 'DIFFERENT'}, ${ms.toFixed(0)} ms, ${ticks} main-thread ticks`,
+      );
+    }
+    const stopped = await workers.assign(points(20_000, 5), { timeBudget: 0 });
+    ok &&= !stopped.finished;
+    log(`workers timeBudget 0: finished ${stopped.finished}`);
+    return ok;
+  }
+
+  async function checkWebGPU() {
+    let device;
+    try {
+      device = await webgpu.getDevice();
+    } catch (e) {
+      log(`webgpu: skipped (${e.message})`);
+      return null;
+    }
+    const P = points(20_000, 6);
+    const core = assign(P, { preset: 'balanced' });
+    const result = await webgpu.assign(P, { preset: 'balanced', device });
+    const used = new Uint8Array(result.grid.nCells);
+    const valid = result.cell.every((c) => c >= 0 && !used[c] && (used[c] = 1));
+    const gap = (result.cost - core.cost) / core.cost;
+    const ok = valid && result.finished && Math.abs(gap) < 1e-3;
+    log(
+      `webgpu 20,000 uniform, balanced: valid ${valid}, cost ${gap >= 0 ? '+' : ''}${(gap * 100).toFixed(4)}% against the core`,
+    );
+    return ok;
+  }
+
+  // check.js waits for window.done: { workers, webgpu (null = skipped), lines }.
+  window.done = (async () => {
+    try {
+      const result = { workers: await checkWorkers(), webgpu: await checkWebGPU(), lines };
+      log(result.workers && result.webgpu !== false ? 'PASS' : 'FAIL');
+      return result;
+    } catch (e) {
+      log(`error: ${e}`);
+      return { workers: false, webgpu: false, lines };
+    }
+  })();
+</script>

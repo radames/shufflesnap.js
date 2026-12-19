@@ -1,4 +1,4 @@
-// Geometric window solver (port of upstream lap_geometric, the default in Python).
+// Geometric window solver: the default (port of upstream lap_geometric, also upstream's default).
 //
 // For squared-distance costs between k points and m cells. Exact like Hungarian: the
 // geometry only builds the starting duals, the rest is a standard exact LAP finish.
@@ -17,7 +17,8 @@
 // looks uniform (few rows collide on their cheapest cell) it is instead solved
 // rectangular from v = 0, which saves one shortest-path search per empty cell.
 //
-// Same interface as Hungarian (src/lap.js). Without coordinates the start is v = 0.
+// Same interface as Hungarian (lap.js), and the same cells as upstream's solver, ties
+// included. Without coordinates the start is v = 0.
 // All indices here are 0-based; rows k..m-1 are the zero-cost padding rows.
 
 const RECT_COLLIDE = 0.5; // upstream GEO_RECT_COLLIDE

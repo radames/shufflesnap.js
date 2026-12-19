@@ -1,4 +1,6 @@
-// Exact solver for the small dense assignment problem inside one window.
+// Exact solver for the small dense assignment problem inside one window: the short
+// reference solver (`solver: Hungarian`). The default, Geometric (geometric.js), finds
+// the same optimum about 2x faster with a warm start built from the window's geometry.
 //
 // Port of upstream lap_hungarian: the O(k^2 m) Hungarian method in its shortest
 // augmenting path form (Jonker–Volgenant / Dijkstra style, with row and column
@@ -13,7 +15,7 @@
 //
 // All work arrays are allocated once and reused for every window.
 //
-// Solver interface (also used by the solvers in bench/solvers/): `new Solver(maxCols)`,
+// Solver interface (also used by geometric.js and bench/solvers/): `new Solver(maxCols)`,
 // then `solve(cost, k, m, rowToCol, pointXY, cellXY)`. The last two are the window's
 // occupant and cell coordinates (x0, y0, x1, y1, ...); solvers that do not need the
 // geometry, like this one, ignore them.

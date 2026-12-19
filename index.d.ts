@@ -61,7 +61,7 @@ export function buildSchedule(
 
 export function defaultOffsets(window: number): [number, number][];
 
-/** A window solver class (see src/lap.js); every solver returns an optimal assignment. */
+/** A window solver class (see src/lap.js): Geometric (default) or Hungarian; both return an optimal assignment. */
 export interface WindowSolverClass {
   new (maxCols: number): {
     /** Optimal total for a k x m cost matrix, k <= m; the coordinates are optional hints. */
@@ -88,7 +88,7 @@ export interface AssignOptions {
   init?: 'random' | ArrayLike<number>;
   /** Seconds for the whole call; null = no limit. */
   timeBudget?: number | null;
-  /** Window solver class; default Hungarian. */
+  /** Window solver class: Geometric (default) or Hungarian (shorter reference, about 2x slower, same optimum). */
   solver?: WindowSolverClass;
 }
 
@@ -147,6 +147,21 @@ export interface Windows {
 }
 export function makeWindows(grid: Grid, sx: number, sy: number, w: number, ox: number, oy: number): Windows;
 
+/** The default window solver (port of upstream lap_geometric): exact, with a warm start from the window geometry. */
+export class Geometric {
+  constructor(maxCols: number);
+  /** Optimal total of cost[r * m + rowToCol[r]] for a k x m matrix, k <= m; uses the coordinates if given. */
+  solve(
+    cost: Float64Array,
+    k: number,
+    m: number,
+    rowToCol: Int32Array,
+    pointXY?: Float64Array | null,
+    cellXY?: Float64Array | null,
+  ): number;
+}
+
+/** The plain Hungarian method (port of upstream lap_hungarian): the short reference solver. */
 export class Hungarian {
   constructor(maxCols: number);
   /** Optimal total of cost[r * m + rowToCol[r]] for a k x m matrix, k <= m. */

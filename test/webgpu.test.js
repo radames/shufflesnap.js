@@ -1,17 +1,16 @@
-// The WebGPU variant (bench/webgpu/) computes in f32, so unlike the workers and WASM it
-// cannot match the core cell for cell. It must give a valid assignment of about the same
+// shufflesnap/webgpu computes in f32, so unlike the workers and WASM it cannot match the
+// core cell for cell. It must give a valid assignment of about the same
 // cost from the same start. Needs navigator.gpu: run with `deno test -A test/webgpu.test.js`.
 // Under Node, which has no WebGPU, the tests are skipped.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Grid, buildSchedule, randomCells, runSchedule, sfc32, totalCost } from '../index.js';
-import { Geometric } from '../bench/solvers/geometric.js';
-import { getDevice, runScheduleWebGPU } from '../bench/webgpu/snap_webgpu.js';
+import { Grid, assign, buildSchedule, randomCells, runSchedule, sfc32, totalCost } from 'shufflesnap';
+import * as webgpu from 'shufflesnap/webgpu';
 
-const device = globalThis.navigator?.gpu ? await getDevice().catch(() => null) : null;
+const device = globalThis.navigator?.gpu ? await webgpu.getDevice().catch(() => null) : null;
 const skip = device ? false : 'no WebGPU here (run under Deno or a browser)';
 
-// The same cases as test/variants.test.js.
+// The same cases as test/workers.test.js.
 const disc = Grid.fromRows(
   Array.from({ length: 80 }, (_, y) =>
     Array.from({ length: 80 }, (_, x) => (x - 39.5) ** 2 + (y - 39.5) ** 2 < 39 ** 2),
@@ -58,9 +57,9 @@ for (const c of CASES) {
   test(`webgpu gives a valid assignment close to the core's cost: ${c.name}`, { skip }, async () => {
     const { P, start, stages } = problem(c);
     const core = Int32Array.from(start);
-    runSchedule(P, c.grid, core, stages, { window: c.window, solver: Geometric });
+    runSchedule(P, c.grid, core, stages, { window: c.window });
     const pos = Int32Array.from(start);
-    const { finished, capped } = await runScheduleWebGPU(device, P, c.grid, pos, stages, { window: c.window });
+    const { finished, capped } = await webgpu.runSchedule(device, P, c.grid, pos, stages, { window: c.window });
     assert.ok(finished && !capped);
     assertInjective(pos, c.grid.nCells);
     const want = totalCost(P, c.grid, core);
@@ -79,7 +78,7 @@ test('webgpu: cost never increases across phases', { skip }, async () => {
     const pos = Int32Array.from(start);
     let last = totalCost(P, c.grid, pos);
     let phases = 0;
-    const { finished } = await runScheduleWebGPU(device, P, c.grid, pos, stages, {
+    const { finished } = await webgpu.runSchedule(device, P, c.grid, pos, stages, {
       window: c.window,
       onPhase: (s) => {
         assertInjective(s.pos, c.grid.nCells);
@@ -93,4 +92,15 @@ test('webgpu: cost never increases across phases', { skip }, async () => {
     assert.ok(phases > 4);
     assert.equal(totalCost(P, c.grid, pos), last);
   }
+});
+
+test('webgpu assign(): a valid assignment close to the core, and no timeBudget', { skip }, async () => {
+  const random = sfc32(6);
+  const points = Array.from({ length: 5000 }, () => [random(), random() ** 2]);
+  const want = assign(points);
+  const got = await webgpu.assign(points, { device });
+  assertInjective(got.cell, got.grid.nCells);
+  assert.ok(got.finished && !got.capped);
+  assert.ok(Math.abs(got.cost - want.cost) <= COST_TOLERANCE * want.cost, `cost ${got.cost} vs core ${want.cost}`);
+  await assert.rejects(webgpu.assign(points, { device, timeBudget: 1 }), /no timeBudget/);
 });

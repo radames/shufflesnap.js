@@ -1,9 +1,14 @@
+// The WGSL shader of shufflesnap/webgpu, as a string so that it loads without fetch or a
+// build step in browsers, Deno and bundlers. The shader itself follows; `W` is replaced by
+// the driver (index.js) with the window side.
+
+export const SHADER = /* wgsl */ `
 // One phase of ShuffleSnap on the GPU: every workgroup solves one window of one tiling.
 //
 // The windows of a phase are disjoint, so each workgroup reads and writes only its own
 // cells (occ, stamp) and their occupants (pos): no two workgroups touch the same entry.
 // The steps are those of solveWindows in src/snap.js. The window solver is the Hungarian
-// method of src/lap.js with the warm start of bench/solvers/geometric.js, in f32, with the
+// method of src/lap.js with the warm start of src/geometric.js, in f32, with the
 // squared distances computed from coordinates instead of read from a cost matrix.
 //
 // Why a workgroup per window rather than a thread: a phase has only about N / 64 windows,
@@ -28,7 +33,7 @@ const TOL: f32 = 1e-5;
 struct Phase {
   id: i32, // phase number, for the change stamps
   count: u32, // windows in this tiling
-  cellsAt: u32, // where the cell lists start in `windows`
+  cellsAt: u32, // where the cell lists start in 'windows'
 }
 
 @group(0) @binding(0) var<uniform> phase: Phase;
@@ -94,7 +99,7 @@ fn fromKey(key: u32) -> f32 {
   return bitcast<f32>(select(~key, key & 0x7fffffffu, (key & 0x80000000u) != 0u));
 }
 
-// Quantile start for a square window (see bench/solvers/geometric.js): v_j is the sum over
+// Quantile start for a square window (see src/geometric.js): v_j is the sum over
 // both axes of q_j^2 - 2 psi(q_j), where psi is the potential of the 1D optimal map from
 // the sorted points to the sorted cells. Clustered windows then need far shorter searches.
 fn quantileDuals(t: u32, m: u32) {
@@ -144,7 +149,7 @@ fn quantileDuals(t: u32, m: u32) {
   }
 }
 
-// Warm start (as in bench/solvers/geometric.js): starting duals, then u_i = min_j (c_ij - v_j)
+// Warm start (as in src/geometric.js): starting duals, then u_i = min_j (c_ij - v_j)
 // and each row takes its cheapest column unless a lower row wants it too. The duals stay
 // feasible and the matched edges tight, so only the rows left free need a search; they are
 // listed in freeRows. The quantile duals and the column reduction are only valid for a
@@ -428,3 +433,4 @@ fn main(@builtin(workgroup_id) group: vec3u, @builtin(num_workgroups) groups: ve
     atomicAdd(&counters[1u + u32(phase.id)], atomicLoad(&moved));
   }
 }
+`;
