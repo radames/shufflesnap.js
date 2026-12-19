@@ -1,0 +1,16 @@
+{
+  "name": "shufflesnap",
+  "version": "0.0.0",
+  "description": "JavaScript port of ShuffleSnap: point-to-grid assignment (UMAP/t-SNE layouts to image grids) by strided windowed exact reassignment.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": "./index.js",
+  "files": ["index.js"],
+  "keywords": ["grid", "assignment", "umap", "tsne", "layout", "linear-assignment"],
+  "author": "Radames Ajna",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/radames/shufflesnap.js.git"
+  }
+}
