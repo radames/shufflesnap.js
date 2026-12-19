@@ -292,18 +292,121 @@ select:disabled {
   white-space: nowrap;
 }
 
-@media (max-width: 30rem) {
+/* Phones */
+
+@media (max-width: 34rem) {
   body {
-    padding-top: 2rem;
+    padding: 1.75rem max(1.125rem, env(safe-area-inset-right)) 3.5rem max(1.125rem, env(safe-area-inset-left));
     font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  h2 {
+    margin-top: 2.5rem;
+  }
+
+  .lede {
+    font-size: 1.0625rem;
+  }
+
+  /* Code runs edge to edge, so more of each line fits before it scrolls. */
+  pre {
+    margin-inline: -1.125rem;
+    padding-inline: 1.125rem;
+    border-radius: 0;
+    font-size: 0.78rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Controls: two per row, 16px text (smaller makes iOS zoom on focus), 44px targets. */
+  .demo canvas {
+    max-width: none;
   }
 
   .demo label {
     flex: 1 1 40%;
   }
 
+  select,
+  button {
+    font-size: 1rem;
+    min-height: 2.75rem;
+  }
+
   select {
     width: 100%;
     min-width: 0;
+  }
+
+  .buttons {
+    flex: 1 1 100%;
+  }
+
+  .buttons button {
+    flex: 1;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 1rem;
+  }
+
+  /* Tables fill the width; headers may wrap. */
+  table {
+    width: 100%;
+  }
+
+  th,
+  td {
+    padding-right: 0.6rem;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+
+  .numbers th:not(:first-child) {
+    white-space: normal;
+  }
+
+  /* The options table becomes one block per option: name and default, then the meaning. */
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stack tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stack td {
+    padding: 0;
+    border: 0;
+  }
+
+  .stack td:nth-child(2) {
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .stack td:nth-child(2)::before {
+    content: 'default ';
+  }
+
+  .stack td:nth-child(3) {
+    grid-column: 1 / -1;
   }
 }
