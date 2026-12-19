@@ -14,7 +14,7 @@ import { Grid } from './grid.js';
 import { Geometric } from './geometric.js';
 import { MODES, normalizePoints, toFlatPoints } from './normalize.js';
 import { randomCells } from './random.js';
-import { PRESETS, buildSchedule, defaultOffsets } from './schedule.js';
+import { PRESETS, buildSchedule, checkWindow, defaultOffsets } from './schedule.js';
 import { makeWindows } from './windows.js';
 
 // A window is reassigned only if its cost drops by more than this relative amount.
@@ -146,7 +146,7 @@ export function checkStart(P, grid, pos, stages, window, timeBudget) {
   const N = pos.length;
   const M = grid.nCells;
   if (P.length !== 2 * N) throw new Error('need one cell per point');
-  if (!(window >= 1 && window <= 32)) throw new Error('window must be in [1, 32]');
+  checkWindow(window);
   if (timeBudget != null && !(timeBudget >= 0)) {
     throw new Error('timeBudget must be null or a non-negative number of seconds');
   }
@@ -268,13 +268,20 @@ export function prepareAssign(
   grid ??= Grid.forCount(Math.max(1, N));
   if (N > grid.nCells) throw new Error(`${N} points do not fit into ${grid.nCells} cells`);
   window ??= PRESETS[preset].window;
+  checkWindow(window);
 
   const P = normalizePoints(raw, grid, normalize);
   let pos;
   if (init === 'random') pos = randomCells(grid.nCells, N, seed);
   else if (typeof init === 'string') throw new Error("init must be 'random' or an array of cells");
   else if (init.length !== N) throw new Error('explicit init must have one cell per point');
-  else pos = Int32Array.from(init); // checked for range and duplicates by runSchedule
+  else {
+    // Checked here, before Int32Array wraps NaN or 2 ** 32 to cell 0; runSchedule checks duplicates.
+    for (const c of init) {
+      if (!(Number.isInteger(c) && c >= 0 && c < grid.nCells)) throw new Error('cell index out of range');
+    }
+    pos = Int32Array.from(init);
+  }
 
   const stages = buildSchedule(grid.width, grid.height, {
     window,

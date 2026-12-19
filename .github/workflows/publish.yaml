@@ -23,5 +23,5 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Check the tag matches package.json
-        run: test "v$(node -p "require('./package.json').version")" = "${{ github.ref_name }}"
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm publish --access public

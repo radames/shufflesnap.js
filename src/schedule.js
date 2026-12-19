@@ -11,6 +11,13 @@ export const PRESETS = {
   quality: { window: 12, ratio: Math.SQRT2 },
 };
 
+// The window side: a whole number of cells from 1 to 32 (upstream's range).
+export function checkWindow(window) {
+  if (!(Number.isInteger(window) && window >= 1 && window <= 32)) {
+    throw new Error('window must be a whole number in [1, 32]');
+  }
+}
+
 // Python's round(): halves go to the even neighbour (2.5 -> 2, 3.5 -> 4).
 // The schedule must match Python's exactly, so Math.round (halves up) is not enough.
 export function roundHalfEven(x) {
@@ -21,6 +28,8 @@ export function roundHalfEven(x) {
 // Strides on one axis of `length` cells: start at the smallest power of two s with
 // window * s >= length (one window spans the axis), then divide by `ratio` until 1.
 export function strides(length, window, ratio, startStride) {
+  checkWindow(window); // the loops below never end on a window of 0 or less
+  if (!(ratio > 1)) throw new Error('ratio must be > 1');
   let s = 1;
   while (window * s < length) s *= 2;
   if (startStride != null) s = Math.min(s, Math.trunc(startStride));
@@ -43,6 +52,7 @@ export function buildSchedule(
   { window = 6, schedule = 'halving', ratio = 2, startStride = null, roundsPerStride = 1, finalRounds = null } = {},
 ) {
   if (Array.isArray(schedule)) return schedule.map((s) => ({ ...s }));
+  checkWindow(window);
   const final =
     finalRounds == null
       ? { sx: 1, sy: 1, rounds: Infinity, untilStable: true }
@@ -70,6 +80,7 @@ export function buildSchedule(
 
 // The four tilings of one round, shifted by half a window: (0,0), (0,h), (h,0), (h,h).
 export function defaultOffsets(window) {
+  checkWindow(window);
   const h = Math.floor(window / 2);
   if (h === 0) return [[0, 0]];
   return [

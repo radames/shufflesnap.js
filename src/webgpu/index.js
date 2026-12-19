@@ -69,7 +69,7 @@ export async function runSchedule(
   const M = grid.nCells;
   const K = offsets.length;
   const maxWindows = Math.floor(M / 2) + 1; // every window has at least 2 cells
-  const maxPhases = K * stages.reduce((sum, s) => sum + Math.min(s.rounds, maxRounds), 0);
+  const maxPhases = K * stages.reduce((sum, s) => sum + (s.untilStable ? Math.min(s.rounds, maxRounds) : s.rounds), 0);
   const pipeline = await pipelineFor(device, window);
 
   // Buffers: created with their contents, or zeroed (counters).
@@ -160,13 +160,13 @@ export async function runSchedule(
       device.queue.writeBuffer(tilings[k].windows, 4 * start.length, cells);
       device.queue.writeBuffer(tilings[k].lastSolved, 0, neverSolved, 0, count);
     });
-    const limit = Math.min(rounds, maxRounds);
     if (!untilStable) {
-      for (let round = 0; round < limit; round++) for (let k = 0; k < K; k++) await runPhase(k, { stage: s, round });
+      for (let round = 0; round < rounds; round++) for (let k = 0; k < K; k++) await runPhase(k, { stage: s, round });
       continue;
     }
     // Until stable: queue a few rounds, then look for the first one in which nothing moved.
     // Rounds after it are free, as every window is skipped as unchanged.
+    const limit = Math.min(rounds, maxRounds);
     let stable = false;
     for (let round = 0; round < limit && !stable;) {
       const from = phaseId;

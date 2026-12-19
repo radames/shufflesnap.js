@@ -108,6 +108,14 @@ test('workers timeBudget: 0 returns the start unfinished, a short budget a valid
   assert.equal(some.finished, false);
   assert.ok(some.cost <= startCost, 'no worse than the start');
   assert.ok(seconds < 0.1 + 1, `stopped soon after the budget (${seconds.toFixed(3)} s)`);
+
+  // A budget that is long enough changes nothing. This fails if the budget is not passed on
+  // as given (for example cut to 0), on any machine speed.
+  const small = points.slice(0, 2000);
+  const untimed = await workers.assign(small, { threads: 3 });
+  const timed = await workers.assign(small, { threads: 3, timeBudget: 600 });
+  assert.equal(timed.finished, true);
+  assert.deepEqual(timed.cell, untimed.cell);
 });
 
 test('workers: bad options and failures reject cleanly', async () => {

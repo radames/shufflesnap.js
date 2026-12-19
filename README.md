@@ -5,7 +5,7 @@ Demo and guide: https://radames.github.io/shufflesnap.js/
 A JavaScript port of [ShuffleSnap](https://github.com/kylemcdonald/shufflesnap) by
 [Kyle McDonald](https://github.com/kylemcdonald). It assigns 2D points, such as a UMAP or t-SNE
 layout, to the cells of a grid, one point per cell, keeping each point close to where it was. It is
-the algorithm of upstream ShuffleSnap 0.7.0, and from the same start it returns the same cells.
+the algorithm of upstream ShuffleSnap 0.7.0, tested against its output.
 
 ES modules, no runtime dependencies, TypeScript types included. Runs in Node 18 or later, Bun, Deno
 and browsers; the browser code is tested in Chrome only.
@@ -70,11 +70,14 @@ The presets set the window side. Larger windows take longer and give a lower cos
 | `balanced` | 8      |
 | `quality`  | 12     |
 
-Both solvers find the optimum of every window, so `solver` changes only the speed. `Geometric` is a
-port of upstream's default solver. `Hungarian` is a short textbook version kept as a reference; it is
-about 2.4 times slower (geometric mean over the benchmarks). Each matches upstream's solver of the
-same name cell for cell. Where a window has several optimal assignments, the two can pick different
-ones of equal cost.
+Both solvers find the optimum of every window, so `solver` changes the speed, not the quality.
+`Geometric` is a port of upstream's default solver. `Hungarian` is a short textbook version kept as
+a reference; it is about 2.4 times slower (geometric mean over the benchmarks). Where a window has
+several optimal assignments the two can pick different ones, and the layouts then drift apart: on
+one tie-heavy test input the final costs are 8661 and 8673.
+
+A larger window usually lowers the displacement, but not always: on small inputs `balanced` can end
+slightly above `fast`.
 
 ### Grids
 
@@ -124,7 +127,8 @@ const result = await assign(points, { preset: 'balanced', threads: 8 });
 ```
 
 - Takes the core's options plus `threads`, which defaults to the number of cores, at most 16.
-- Returns a promise of the core's result, with identical cells.
+- Returns a promise of the core's result. A run that finishes has identical cells; one stopped by
+  `timeBudget` stops at a different point.
 - The windows of each phase are split across threads that share memory. All the work happens in
   the workers; the calling thread only waits.
 - `timeBudget` is supported. `solver` must be `Geometric` or `Hungarian`, because the workers
@@ -151,7 +155,7 @@ const result = await assign(points, { preset: 'balanced' });
 - Runs the whole schedule on the GPU in WGSL, one compute dispatch per phase.
 - Takes the core's options except `timeBudget`, which throws, and `solver`, which is ignored.
 - Adds two options: `device`, a `GPUDevice` to reuse, and `maxRounds`, a cap on the rounds of the
-  last stage (default 1000).
+  last stage (default 1000). If the cap is hit, the result has `capped: true` and `finished: false`.
 - The result adds `capped`, `phases` and `solveSeconds`.
 - The window side is at most 12, which covers every preset.
 - Requires `navigator.gpu`: browsers with WebGPU, and Deno. Node and Bun have none; there `assign`
@@ -161,12 +165,18 @@ const result = await assign(points, { preset: 'balanced' });
 ## Caveats
 
 - **The random start differs from upstream's.** Upstream draws it with NumPy's PCG64, this port
-  with sfc32. With the same `seed` the results differ, though they are equally good. Given the same
-  start (`init`), the result matches upstream cell for cell, ties included; `test/fixtures/`
-  checks this for both solvers.
+  with sfc32. With the same `seed` the results differ, though they are equally good.
+- **The same start does not always give upstream's cells.** Given the same start (`init`), the
+  eight cases in `test/fixtures/` match upstream cell for cell with both solvers, and so did nine
+  inputs with continuous coordinates in an independent review. Inputs with many exact ties, such
+  as coordinates rounded to half units, can end in a different layout and a different cost, higher
+  or lower. The cause is one rounding: upstream's build on Apple silicon fuses the multiply and
+  add in `dx * dx + dy * dy`, JavaScript cannot, and the last bit decides ties. To keep a layout,
+  save the `cell` array.
 - **WebGPU is f32.** The GPU computes costs in 32-bit floats where the CPU uses 64-bit, so near-ties
-  resolve differently. The total cost is within about 2e-4 (relative) of the CPU's in our
-  measurements, but the cells are not the core's. Use the core or `shufflesnap/workers` when you
+  resolve differently. The total cost was within 0.02% of the CPU's on the benchmarks and 0.2% off
+  on a small masked input with many ties; these are measurements, not a bound. The cells are not
+  the core's. Use the core or `shufflesnap/workers` when you
   need reproducible cells.
 - `shufflesnap/webgpu` has no `timeBudget`.
 

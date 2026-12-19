@@ -97,7 +97,9 @@ for (const [name, Solver] of Object.entries(SOLVERS)) {
       if (k < m) rectangular++;
       const best = reference.solve(cost, k, m, ref);
       // With the window's coordinates (as runPhase passes them) and without.
-      for (const total of [solver.solve(cost, k, m, got, pointXY, cellXY), solver.solve(cost, k, m, got)]) {
+      for (const coords of [[pointXY, cellXY], []]) {
+        got.fill(-1);
+        const total = solver.solve(cost, k, m, got, ...coords);
         checkSolution(cost, k, m, got, total);
         assert.ok(Math.abs(total - best) <= 1e-9 * Math.max(1, best), `${kind} w=${w} k=${k} m=${m}`);
       }

@@ -27,9 +27,9 @@ const CASES = [
 // optimum of the same schedule, but the GPU rounds costs to f32 (about 7 digits) and only
 // takes a window's new assignment if it gains more than 1e-5 of the window's cost, so the
 // two runs part ways at near-ties and end at slightly different optima. Measured gaps
-// (Apple M1 Pro) are under 1e-6 on these cases and under 2e-4 on the benchmarks (100k and
-// 1M points, where f32 coordinates keep fewer digits); 1e-3 leaves room for other GPUs and
-// still catches a broken solver, which lands far off.
+// (Apple M1 Pro) are under 1e-6 on these cases and under 2e-4 on the 100k benchmarks. An
+// independent review found 2e-3 on a 369-point masked input with many ties, so this is a
+// tolerance for these cases, not a bound; it still catches a broken solver, which lands far off.
 const COST_TOLERANCE = 1e-3;
 
 function problem({ grid, n, window }) {
@@ -103,4 +103,16 @@ test('webgpu assign(): a valid assignment close to the core, and no timeBudget',
   assert.ok(got.finished && !got.capped);
   assert.ok(Math.abs(got.cost - want.cost) <= COST_TOLERANCE * want.cost, `cost ${got.cost} vs core ${want.cost}`);
   await assert.rejects(webgpu.assign(points, { device, timeBudget: 1 }), /no timeBudget/);
+});
+
+test('webgpu: maxRounds caps only the stages that run until stable', { skip }, async () => {
+  const P = new Float64Array([1, 1, 0, 0]);
+  const run = (stage) =>
+    webgpu.runSchedule(device, P, Grid.rectangle(2, 1), new Int32Array([0, 1]), [stage], { window: 2, maxRounds: 1 });
+  // A fixed stage runs all its rounds: 3 rounds of 4 tilings.
+  const fixed = await run({ sx: 1, sy: 1, rounds: 3, untilStable: false });
+  assert.deepEqual([fixed.phases, fixed.finished, fixed.capped], [12, true, false]);
+  // The first round moves both points, so one round cannot show that the stage is stable.
+  const capped = await run({ sx: 1, sy: 1, rounds: Infinity, untilStable: true });
+  assert.deepEqual([capped.phases, capped.finished, capped.capped], [4, false, true]);
 });

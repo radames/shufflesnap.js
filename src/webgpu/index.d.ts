@@ -1,5 +1,6 @@
-// Types of shufflesnap/webgpu. Results are f32: an equally good cost (within about 2e-4
-// relative), but not cell for cell the CPU versions' result. No timeBudget.
+// Types of shufflesnap/webgpu. Results are f32: a valid assignment of about the same cost,
+// but not cell for cell the CPU versions' result. The gap was under 0.02% on the benchmarks
+// and 0.2% on a small masked example; it is measured, not a bound. No timeBudget.
 import type { AssignOptions, AssignResult, Grid, Points, Stage } from '../../index.d.ts';
 
 /** GPUDevice where the WebGPU types are loaded (lib.dom or @webgpu/types), else unknown. */

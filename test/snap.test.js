@@ -7,7 +7,9 @@ import {
   Hungarian,
   assign,
   buildSchedule,
+  defaultOffsets,
   runSchedule,
+  strides,
   totalCost,
   randomCells,
   sfc32,
@@ -167,3 +169,20 @@ for (const file of readdirSync(dir).filter((f) => f.startsWith('parity_'))) {
     assert.deepEqual(Array.from(r.cell), fx.expected_geometric);
   });
 }
+
+test('bad window or init throws instead of hanging or wrapping to cell 0', () => {
+  const points = [
+    [0, 0],
+    [1, 1],
+  ];
+  for (const window of [-1, 0, 2.5, 33, NaN, Infinity]) {
+    assert.throws(() => assign(points, { window }), /window must be/, `window ${window}`);
+    assert.throws(() => buildSchedule(4, 4, { window }), /window must be/, `buildSchedule ${window}`);
+    assert.throws(() => defaultOffsets(window), /window must be/, `defaultOffsets ${window}`);
+  }
+  assert.throws(() => strides(10, 8, 1), /ratio must be > 1/);
+  for (const bad of [NaN, 2 ** 32, -1, 0.5, 2]) {
+    assert.throws(() => assign(points, { init: [bad, 1] }), /cell index out of range/, `init ${bad}`);
+  }
+  assert.throws(() => assign(points, { init: [1, 1] }), /share a cell/);
+});

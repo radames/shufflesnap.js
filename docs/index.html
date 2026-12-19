@@ -140,7 +140,9 @@ result.meanSqDisplacement; // 0.085</code></pre>
         <p>
           The random start is seeded (<code>seed: 0</code> by default), so a result can be reproduced. It is not NumPy's
           random start, so the same seed in the Python package gives a different layout of equal quality. Given the same
-          start through <code>init</code>, the cells match upstream exactly.
+          start through <code>init</code>, the test fixtures match upstream cell for cell, but inputs with many exact
+          ties (coordinates rounded to half units, say) can end in a different layout and cost. To keep a layout, save
+          <code>result.cell</code>.
         </p>
       </section>
 
@@ -209,8 +211,8 @@ result.meanSqDisplacement; // 0.085</code></pre>
           </table>
         </div>
         <p>
-          A larger window takes longer and lowers the displacement. Measured on 10,000 uniform points in Node on an
-          Apple M1 Pro:
+          A larger window takes longer and usually lowers the displacement. Measured on 10,000 uniform points in Node on
+          an Apple M1 Pro:
         </p>
         <div class="table">
           <table class="numbers">
@@ -254,7 +256,7 @@ Grid.forCount(1000, { aspect: 16 / 9 }); // 43 × 24
 Grid.rectangle(40, 30); // 1200 cells
 Grid.fromRows(['.##.', '####', '.##.']); // 8 cells
 
-// 1000 points on 1200 cells: 200 stay empty
+// with 1000 points, 200 of the 1200 cells stay empty
 assign(points, { grid: Grid.rectangle(40, 30) });</code></pre>
         <p>
           A grid needs at least as many cells as there are points. <code>Grid.fromMask</code> takes a flat row-major
@@ -271,10 +273,10 @@ assign(points, { grid: Grid.rectangle(40, 30) });</code></pre>
 
 const result = await assign(points, { threads: 8 });</code></pre>
         <p>
-          It takes the same options as <code>shufflesnap</code> and returns the same cells, as a promise. The windows of
-          each phase are split across <code>threads</code> worker threads (default: the number of cores, at most 16)
-          that share memory, and the calling thread only waits. On 100,000 uniform points with 8 threads in Node on an
-          Apple M1 Pro it takes 629 ms, against 4.24 s for the single-thread core.
+          It takes the same options as <code>shufflesnap</code> and, when it runs to the end, returns the same cells, as
+          a promise. The windows of each phase are split across <code>threads</code> worker threads (default: the number
+          of cores, at most 16) that share memory, and the calling thread only waits. On 100,000 uniform points with 8
+          threads in Node on an Apple M1 Pro it takes 629 ms, against 4.24 s for the single-thread core.
         </p>
         <p>It needs <code>SharedArrayBuffer</code>, so in a browser the page must be served with these headers:</p>
         <pre><code>Cross-Origin-Opener-Policy: same-origin
@@ -299,10 +301,11 @@ const result = await assign(points);</code></pre>
           <code>assign</code> rejects.
         </p>
         <p>
-          The GPU computes costs in 32-bit floats, so near-ties resolve differently than on the CPU. The total cost
-          stays within about 0.02% of the CPU's in our measurements, but the cells are not the same. Use the CPU
-          versions when you need reproducible cells. There is no <code>timeBudget</code>, and the window side is at most
-          12, which covers every preset.
+          The GPU computes costs in 32-bit floats, so near-ties resolve differently than on the CPU. The total cost was
+          within 0.02% of the CPU's on the benchmarks and 0.2% off on a small input with many ties, and the cells are
+          not the same. Use the CPU versions when you need reproducible cells. There is no <code>timeBudget</code>; the
+          last stage stops after <code>maxRounds</code> rounds (default 1000) and the result then has
+          <code>capped: true</code>. The window side is at most 12, which covers every preset.
         </p>
       </section>
 
@@ -411,7 +414,7 @@ const result = await assign(points);</code></pre>
         <p>
           The ShuffleSnap algorithm and its reference implementation are by
           <a href="https://github.com/kylemcdonald">Kyle McDonald</a>. This port follows upstream 0.7.0 and is tested
-          against it cell for cell. MIT license; see
+          against its output. MIT license; see
           <a href="https://github.com/radames/shufflesnap.js/blob/main/LICENSE">LICENSE</a>.
         </p>
       </section>
