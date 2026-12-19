@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>shufflesnap</title>
+    <meta
+      name="description"
+      content="Assign 2D points, such as a UMAP or t-SNE layout, to the cells of a grid. A JavaScript port of Kyle McDonald's ShuffleSnap."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="demo.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>shufflesnap</h1>
+      <p class="lede">
+        Assigns 2D points, such as a UMAP or <span class="nowrap">t-SNE</span> layout, to the cells of a grid, one point
+        per cell, keeping each point close to where it was.
+      </p>
+      <p class="meta">
+        JavaScript port of <a href="https://github.com/kylemcdonald/shufflesnap">ShuffleSnap</a> by Kyle McDonald.
+        <a href="https://github.com/radames/shufflesnap.js">Source on GitHub</a>.
+      </p>
+    </header>
+
+    <main>
+      <figure class="demo" aria-labelledby="demo-caption">
+        <canvas id="demo-canvas" width="640" height="640" role="img" aria-label="Demo canvas" hidden></canvas>
+        <noscript><p class="note">The demo needs JavaScript.</p></noscript>
+        <form id="demo-controls" hidden>
+          <fieldset>
+            <legend class="visually-hidden">Demo settings</legend>
+            <label
+              >Points
+              <select name="n">
+                <option value="1000">1,000</option>
+                <option value="5000">5,000</option>
+                <option value="10000" selected>10,000</option>
+                <option value="20000">20,000</option>
+                <option value="50000">50,000</option>
+                <option value="100000">100,000</option>
+              </select>
+            </label>
+            <label
+              >Data
+              <select name="shape">
+                <option value="clusters">Clusters</option>
+                <option value="spiral">Spiral</option>
+                <option value="uniform">Uniform</option>
+              </select>
+            </label>
+            <label
+              >Preset
+              <select name="preset">
+                <option value="fast">fast</option>
+                <option value="balanced" selected>balanced</option>
+                <option value="quality">quality</option>
+              </select>
+            </label>
+            <label
+              >Backend
+              <select name="backend">
+                <option value="js">JavaScript</option>
+                <option value="webgpu">WebGPU</option>
+              </select>
+            </label>
+            <div class="buttons">
+              <button type="submit" name="snap">Snap to grid</button>
+              <button type="button" name="resample">New points</button>
+            </div>
+          </fieldset>
+          <dl class="stats" aria-live="polite">
+            <div>
+              <dt>Points</dt>
+              <dd id="stat-n">–</dd>
+            </div>
+            <div>
+              <dt>Grid</dt>
+              <dd id="stat-grid">–</dd>
+            </div>
+            <div>
+              <dt>Time</dt>
+              <dd id="stat-time">–</dd>
+            </div>
+            <div>
+              <dt>Mean squared displacement</dt>
+              <dd id="stat-msd">–</dd>
+            </div>
+          </dl>
+          <p class="note" id="backend-note"></p>
+        </form>
+        <figcaption id="demo-caption">
+          Points are colored by their original position. Snap to grid calls <code>assign</code> on them and moves each
+          point to its cell.
+        </figcaption>
+      </figure>
+
+      <section id="install">
+        <h2>Install</h2>
+        <pre><code>npm install shufflesnap</code></pre>
+        <p>
+          ES modules with TypeScript types and no dependencies. It runs in Node 18 or later, Bun, Deno and browsers. The
+          browser code is tested in Chrome only.
+        </p>
+      </section>
+
+      <section id="usage">
+        <h2>Usage</h2>
+        <pre><code>import { assign } from 'shufflesnap';
+
+const points = [
+  [0.1, 0.9],
+  [0.8, 0.2],
+  [0.4, 0.5],
+  [0.9, 0.9],
+];
+const result = assign(points);
+
+result.grid; // a 2 × 2 grid
+result.cell; // Int32Array [2, 1, 0, 3]
+result.xy; // Int32Array [0, 1, 1, 0, 0, 0, 1, 1]
+result.meanSqDisplacement; // 0.085</code></pre>
+        <p>
+          <code>points</code> is an array of <code>[x, y]</code> pairs or a flat <code>[x0, y0, x1, y1, …]</code> array.
+          The default grid is the smallest near-square grid with exactly N cells, and each axis of the points is
+          stretched to fill it.
+        </p>
+        <p>
+          The result gives each point's cell as an id (<code>cell</code>) and as a column and row (<code>xy</code>).
+          <code>meanSqDisplacement</code> is the mean squared distance from a point to its cell, with one cell as the
+          unit.
+        </p>
+        <p>
+          <code>assign</code> is synchronous. In a browser, call it from a worker for more than a few thousand points,
+          as the demo does.
+        </p>
+        <p>
+          The random start is seeded (<code>seed: 0</code> by default), so a result can be reproduced. It is not NumPy's
+          random start, so the same seed in the Python package gives a different layout of equal quality. Given the same
+          start through <code>init</code>, the cells match upstream exactly.
+        </p>
+      </section>
+
+      <section id="options">
+        <h2>Options and presets</h2>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">option</th>
+                <th scope="col">default</th>
+                <th scope="col">meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>preset</code></td>
+                <td><code>'balanced'</code></td>
+                <td><code>'fast'</code>, <code>'balanced'</code> or <code>'quality'</code>; sets the window side</td>
+              </tr>
+              <tr>
+                <td><code>window</code></td>
+                <td>from preset</td>
+                <td>window side, 1 to 32; overrides the preset</td>
+              </tr>
+              <tr>
+                <td><code>grid</code></td>
+                <td>N cells</td>
+                <td>the target cells; see <a href="#grids">Grids</a></td>
+              </tr>
+              <tr>
+                <td><code>normalize</code></td>
+                <td><code>'bbox'</code></td>
+                <td>
+                  <code>'bbox'</code> stretches each axis to the grid, <code>'fit'</code> keeps the aspect ratio,
+                  <code>'none'</code> takes points already in cell units
+                </td>
+              </tr>
+              <tr>
+                <td><code>seed</code></td>
+                <td><code>0</code></td>
+                <td>seed of the random start</td>
+              </tr>
+              <tr>
+                <td><code>init</code></td>
+                <td><code>'random'</code></td>
+                <td>or your own start: one distinct cell id per point</td>
+              </tr>
+              <tr>
+                <td><code>timeBudget</code></td>
+                <td><code>null</code></td>
+                <td>
+                  seconds; when they run out, the best assignment so far is returned with
+                  <code>finished: false</code>
+                </td>
+              </tr>
+              <tr>
+                <td><code>solver</code></td>
+                <td><code>Geometric</code></td>
+                <td>
+                  or <code>Hungarian</code>; both solve each window exactly, and <code>Hungarian</code> is about 2.4
+                  times slower
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          A larger window takes longer and lowers the displacement. Measured on 10,000 uniform points in Node on an
+          Apple M1 Pro:
+        </p>
+        <div class="table">
+          <table class="numbers">
+            <thead>
+              <tr>
+                <th scope="col">preset</th>
+                <th scope="col">window</th>
+                <th scope="col">time</th>
+                <th scope="col">mean squared displacement</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>fast</code></td>
+                <td>5</td>
+                <td>137 ms</td>
+                <td>1.1858</td>
+              </tr>
+              <tr>
+                <td><code>balanced</code></td>
+                <td>8</td>
+                <td>277 ms</td>
+                <td>1.1716</td>
+              </tr>
+              <tr>
+                <td><code>quality</code></td>
+                <td>12</td>
+                <td>554 ms</td>
+                <td>1.1671</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="grids">
+        <h2>Grids</h2>
+        <pre><code>import { Grid, assign } from 'shufflesnap';
+
+Grid.forCount(1000, { aspect: 16 / 9 }); // 43 × 24
+Grid.rectangle(40, 30); // 1200 cells
+Grid.fromRows(['.##.', '####', '.##.']); // 8 cells
+
+// 1000 points on 1200 cells: 200 stay empty
+assign(points, { grid: Grid.rectangle(40, 30) });</code></pre>
+        <p>
+          A grid needs at least as many cells as there are points. <code>Grid.fromMask</code> takes a flat row-major
+          array in which truthy entries are usable cells; in <code>Grid.fromRows</code>, <code>.</code> and spaces are
+          unusable. <code>Grid.forCount</code> centers the last, partial row; pass <code>partial: 'start'</code> to
+          left-align it, or <code>'free'</code> to keep the full rectangle and let the solver choose the empty cells.
+          Every grid takes <code>pitch: [x, y]</code> for cells that are not square.
+        </p>
+      </section>
+
+      <section id="workers">
+        <h2>Workers</h2>
+        <pre><code>import { assign } from 'shufflesnap/workers';
+
+const result = await assign(points, { threads: 8 });</code></pre>
+        <p>
+          It takes the same options as <code>shufflesnap</code> and returns the same cells, as a promise. The windows of
+          each phase are split across <code>threads</code> worker threads (default: the number of cores, at most 16)
+          that share memory, and the calling thread only waits. On 100,000 uniform points with 8 threads in Node on an
+          Apple M1 Pro it takes 629 ms, against 4.24 s for the single-thread core.
+        </p>
+        <p>It needs <code>SharedArrayBuffer</code>, so in a browser the page must be served with these headers:</p>
+        <pre><code>Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp</code></pre>
+        <p>
+          GitHub Pages cannot send them, so the demo above uses a plain worker instead.
+          <a href="https://github.com/radames/shufflesnap.js/tree/main/examples/browser"
+            ><code>examples/browser/</code></a
+          >
+          has a page and a server that do.
+        </p>
+      </section>
+
+      <section id="webgpu">
+        <h2>WebGPU</h2>
+        <pre><code>import { assign } from 'shufflesnap/webgpu';
+
+const result = await assign(points);</code></pre>
+        <p>
+          It runs the whole schedule in WGSL compute shaders, one dispatch per phase. It needs
+          <code>navigator.gpu</code>, which Chrome and Deno have and Node and Bun do not; without it,
+          <code>assign</code> rejects.
+        </p>
+        <p>
+          The GPU computes costs in 32-bit floats, so near-ties resolve differently than on the CPU. The total cost
+          stays within about 0.02% of the CPU's in our measurements, but the cells are not the same. Use the CPU
+          versions when you need reproducible cells. There is no <code>timeBudget</code>, and the window side is at most
+          12, which covers every preset.
+        </p>
+      </section>
+
+      <section id="benchmarks">
+        <h2>Benchmarks</h2>
+        <p>
+          One <code>assign</code> call on 100,000 points with the <code>balanced</code> preset, on an Apple M1 Pro with
+          10 cores; median of 3 to 5 runs after a warmup. Upstream is ShuffleSnap 0.7.0 (C++) called from Python. WebGPU
+          was measured in Deno, not in a browser.
+        </p>
+        <div class="table">
+          <table class="numbers">
+            <thead>
+              <tr>
+                <th scope="col">implementation</th>
+                <th scope="col">uniform</th>
+                <th scope="col">Gaussian mixture</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>shufflesnap</code>, Node</td>
+                <td>4.24 s</td>
+                <td>7.33 s</td>
+              </tr>
+              <tr>
+                <td><code>shufflesnap/workers</code>, 8 threads, Node</td>
+                <td>629 ms</td>
+                <td>1.22 s</td>
+              </tr>
+              <tr>
+                <td><code>shufflesnap/webgpu</code>, Deno</td>
+                <td>284 ms</td>
+                <td>466 ms</td>
+              </tr>
+              <tr>
+                <td>upstream, 1 thread</td>
+                <td>2.00 s</td>
+                <td>4.47 s</td>
+              </tr>
+              <tr>
+                <td>upstream, 10 threads</td>
+                <td>262 ms</td>
+                <td>550 ms</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <a href="https://github.com/radames/shufflesnap.js/blob/main/BENCHMARKS.md">BENCHMARKS.md</a> has every
+          dataset, preset, runtime and solver, and how to reproduce them.
+        </p>
+      </section>
+
+      <section id="how-it-works">
+        <h2>How it works</h2>
+        <p>
+          <code>assign</code> starts from a random assignment and improves it window by window. A window is w × w cells,
+          with w set by the preset. Inside a window, the points that occupy its cells are reassigned among those cells
+          by an exact linear assignment on squared distance, and the new assignment is kept only if it lowers the total.
+          At stride s the cells of a window are s apart, so one solve can move a point far. The stride starts where one
+          window spans the grid and shrinks by √2 per stage; the last stage runs at stride 1 until no point moves. The
+          windows of one tiling do not overlap, which is what lets the workers and the GPU solve them in parallel.
+        </p>
+        <figure class="diagram">
+          <svg viewBox="0 0 218 104" role="img" aria-labelledby="diagram-caption">
+            <defs>
+              <pattern id="cell" width="10" height="10" patternUnits="userSpaceOnUse">
+                <rect width="8" height="8" />
+              </pattern>
+            </defs>
+            <rect class="lattice" width="88" height="88" fill="url(#cell)" />
+            <rect class="lattice" x="130" width="88" height="88" fill="url(#cell)" />
+            <rect class="on" x="10" y="10" width="8" height="8" />
+            <rect class="on" x="40" y="10" width="8" height="8" />
+            <rect class="on" x="70" y="10" width="8" height="8" />
+            <rect class="on" x="10" y="40" width="8" height="8" />
+            <rect class="on" x="40" y="40" width="8" height="8" />
+            <rect class="on" x="70" y="40" width="8" height="8" />
+            <rect class="on" x="10" y="70" width="8" height="8" />
+            <rect class="on" x="40" y="70" width="8" height="8" />
+            <rect class="on" x="70" y="70" width="8" height="8" />
+            <rect class="on" x="160" y="30" width="8" height="8" />
+            <rect class="on" x="170" y="30" width="8" height="8" />
+            <rect class="on" x="180" y="30" width="8" height="8" />
+            <rect class="on" x="160" y="40" width="8" height="8" />
+            <rect class="on" x="170" y="40" width="8" height="8" />
+            <rect class="on" x="180" y="40" width="8" height="8" />
+            <rect class="on" x="160" y="50" width="8" height="8" />
+            <rect class="on" x="170" y="50" width="8" height="8" />
+            <rect class="on" x="180" y="50" width="8" height="8" />
+            <text x="44" y="102" text-anchor="middle">stride 3</text>
+            <text x="174" y="102" text-anchor="middle">stride 1</text>
+          </svg>
+          <figcaption id="diagram-caption">
+            One 3 × 3 window at stride 3 (left) and at stride 1 (right) on a 9 × 9 grid.
+          </figcaption>
+        </figure>
+        <p>
+          The <a href="https://github.com/kylemcdonald/shufflesnap">upstream README</a> explains the method in full.
+        </p>
+      </section>
+
+      <section id="credit">
+        <h2>Credit and license</h2>
+        <p>
+          The ShuffleSnap algorithm and its reference implementation are by
+          <a href="https://github.com/kylemcdonald">Kyle McDonald</a>. This port follows upstream 0.7.0 and is tested
+          against it cell for cell. MIT license; see
+          <a href="https://github.com/radames/shufflesnap.js/blob/main/LICENSE">LICENSE</a>.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

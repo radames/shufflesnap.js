@@ -47,6 +47,7 @@
   "types": "./index.d.ts",
   "scripts": {
     "test": "node --test",
+    "docs": "node docs/serve.js",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
