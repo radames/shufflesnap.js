@@ -101,7 +101,7 @@ export class Grid {
       if (r.length !== width) throw new Error('all rows must have the same length');
       for (let x = 0; x < width; x++) {
         const v = r[x];
-        mask[y * width + x] = typeof v === 'string' ? (v !== '.' && v !== ' ' ? 1 : 0) : (v ? 1 : 0);
+        mask[y * width + x] = typeof v === 'string' ? (v !== '.' && v !== ' ' ? 1 : 0) : v ? 1 : 0;
       }
     });
     return new Grid(mask, width, height, options);

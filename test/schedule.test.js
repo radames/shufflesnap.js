@@ -30,7 +30,17 @@ test('roundHalfEven rounds halves like Python', () => {
 });
 
 test('defaultOffsets', () => {
-  assert.deepEqual(defaultOffsets(8), [[0, 0], [0, 4], [4, 0], [4, 4]]);
-  assert.deepEqual(defaultOffsets(5), [[0, 0], [0, 2], [2, 0], [2, 2]]);
+  assert.deepEqual(defaultOffsets(8), [
+    [0, 0],
+    [0, 4],
+    [4, 0],
+    [4, 4],
+  ]);
+  assert.deepEqual(defaultOffsets(5), [
+    [0, 0],
+    [0, 2],
+    [2, 0],
+    [2, 2],
+  ]);
   assert.deepEqual(defaultOffsets(1), [[0, 0]]);
 });

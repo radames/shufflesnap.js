@@ -17,7 +17,9 @@ const fmt = (s) => (s == null ? '–' : s < 1 ? `${(s * 1000).toFixed(0)} ms` : 
 const ratio = (x) => `${x.toFixed(2)}x`;
 const geomean = (xs) => Math.exp(xs.reduce((a, x) => a + Math.log(x), 0) / xs.length);
 const table = (head, rows) =>
-  [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
+  [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join(
+    '\n',
+  );
 
 // Lines that are neither blank nor comments: a rough measure of how much there is to read.
 function codeLines(file) {
@@ -37,7 +39,8 @@ export function writeReport({ rows: allRows, machine = 'unknown machine' }) {
   const threads = Math.max(1, ...rows.filter((r) => r.runtime === 'native').map((r) => r.threads));
   const versions = [...new Set(allRows.map((r) => r.version))].join(', ');
   const runsByN = [...new Set(rows.map((r) => `${r.times.length} runs at ${r.n.toLocaleString('en-US')} points`))]
-    .sort().join(', ');
+    .sort()
+    .join(', ');
 
   // Every (n, preset, dataset) measured in JS, in a stable order.
   const configs = [];
@@ -47,8 +50,12 @@ export function writeReport({ rows: allRows, machine = 'unknown machine' }) {
     }
   }
   const datasetOrder = [...new Set(js.map((r) => r.dataset))];
-  configs.sort((a, b) => a.n - b.n || PRESETS.indexOf(a.preset) - PRESETS.indexOf(b.preset)
-    || datasetOrder.indexOf(a.dataset) - datasetOrder.indexOf(b.dataset));
+  configs.sort(
+    (a, b) =>
+      a.n - b.n ||
+      PRESETS.indexOf(a.preset) - PRESETS.indexOf(b.preset) ||
+      datasetOrder.indexOf(a.dataset) - datasetOrder.indexOf(b.dataset),
+  );
   const groups = [...new Set(configs.map((c) => `${c.n}|${c.preset}`))].map((g) => {
     const [n, preset] = g.split('|');
     return { n: Number(n), preset, configs: configs.filter((c) => c.n === Number(n) && c.preset === preset) };
@@ -128,38 +135,60 @@ Time of each JS solver over the fastest JS solver in the same runtime and config
     out.push(table(['N', 'preset', 'dataset', ...SOLVERS.map((s) => s.name), 'rule'], body));
     for (const { name } of SOLVERS) {
       const xs = ratios[name];
-      summary.push([runtime, name, ratio(geomean(xs)), ratio(Math.max(...xs)),
-        `${xs.filter((x) => x <= RULE).length} / ${xs.length}`]);
+      summary.push([
+        runtime,
+        name,
+        ratio(geomean(xs)),
+        ratio(Math.max(...xs)),
+        `${xs.filter((x) => x <= RULE).length} / ${xs.length}`,
+      ]);
     }
     const best = Math.min(...SOLVERS.map(({ name }) => geomean(ratios[name])));
     const pick = SOLVERS.find(({ name }) => geomean(ratios[name]) <= RULE * best).name;
-    verdicts.push(`- ${runtime}: plain \`hungarian\` takes ${ratio(geomean(ratios.hungarian))} the time of the fastest `
-      + `solver (geomean of ${body.length} configurations), \`hungarianGreedy\` ${ratio(geomean(ratios.hungarianGreedy))}; `
-      + `the rule picks **\`${pick}\`**.`);
+    verdicts.push(
+      `- ${runtime}: plain \`hungarian\` takes ${ratio(geomean(ratios.hungarian))} the time of the fastest ` +
+        `solver (geomean of ${body.length} configurations), \`hungarianGreedy\` ${ratio(geomean(ratios.hungarianGreedy))}; ` +
+        `the rule picks **\`${pick}\`**.`,
+    );
   }
   out.push('\n### Summary\n');
   out.push(table(['runtime', 'solver', 'geomean over fastest', 'worst', `within ${RULE}x`], summary));
 
-  out.push(`\n### What the default rule implies\n\nThe library default should be the simplest solver within ${RULE}x of the fastest JS solver.\n`);
+  out.push(
+    `\n### What the default rule implies\n\nThe library default should be the simplest solver within ${RULE}x of the fastest JS solver.\n`,
+  );
   out.push(verdicts.join('\n'));
   out.push(`\nThis report only applies the rule; \`assign()\` still defaults to \`hungarian\`, and the other
 solvers are opt-in through \`assign(points, { solver })\` from \`bench/solvers/\`.`);
 
   out.push('\n## Quality (cost/N)\n');
-  out.push('Every JS solver and runtime must reach the same cost (each window solve is exact); a ✗ marks a difference.\n');
+  out.push(
+    'Every JS solver and runtime must reach the same cost (each window solve is exact); a ✗ marks a difference.\n',
+  );
   const qBody = [];
   for (const { n, preset, dataset } of configs) {
     const jsCosts = js.filter((r) => r.n === n && r.preset === preset && r.dataset === dataset).map((r) => r.costPerN);
     const same = jsCosts.every((c) => Math.abs(c - jsCosts[0]) <= 1e-9 * jsCosts[0]);
-    const nat = ['hungarian', 'geometric'].map((solver) => find({ runtime: 'native', threads: 1, solver, n, preset, dataset }));
-    qBody.push([n.toLocaleString('en-US'), preset, dataset, `${jsCosts[0].toFixed(4)} ${same ? '✓' : '✗'}`,
-      ...nat.map((r) => (r ? r.costPerN.toFixed(4) : '–'))]);
+    const nat = ['hungarian', 'geometric'].map((solver) =>
+      find({ runtime: 'native', threads: 1, solver, n, preset, dataset }),
+    );
+    qBody.push([
+      n.toLocaleString('en-US'),
+      preset,
+      dataset,
+      `${jsCosts[0].toFixed(4)} ${same ? '✓' : '✗'}`,
+      ...nat.map((r) => (r ? r.costPerN.toFixed(4) : '–')),
+    ]);
   }
   out.push(table(['N', 'preset', 'dataset', 'JS (all solvers)', 'native hungarian', 'native geometric'], qBody));
 
   out.push('\n## Code size of the window solvers\n');
-  out.push(table(['solver', 'file', 'code lines (no blanks, no comments)'],
-    SOLVERS.map(({ name, file }) => [name, `\`${file}\``, codeLines(file)])));
+  out.push(
+    table(
+      ['solver', 'file', 'code lines (no blanks, no comments)'],
+      SOLVERS.map(({ name, file }) => [name, `\`${file}\``, codeLines(file)]),
+    ),
+  );
   out.push('\n`hungarianGreedy` reuses the arrays of `Hungarian` but repeats its augmenting loop.');
   out.push(...variantsSection(allRows, threads));
   out.push('');
@@ -170,7 +199,10 @@ solvers are opt-in through \`assign(points, { solver })\` from \`bench/solvers/\
 // ---- Parallel and compiled variants (bench/workers/, bench/wasm/) ----
 
 const solverRank = (name) => SOLVERS.findIndex((s) => s.name === name);
-const WASM_BUILDS = [['wasm', 'wasm'], ['wasmSimd', 'wasm + simd128']];
+const WASM_BUILDS = [
+  ['wasm', 'wasm'],
+  ['wasmSimd', 'wasm + simd128'],
+];
 const SHIP = 2; // a variant ships as an opt-in import only if it is this much faster than the default
 
 function variantsSection(allRows, nativeThreads) {
@@ -180,14 +212,16 @@ function variantsSection(allRows, nativeThreads) {
   const runtimes = RUNTIMES.filter((rt) => variants.some((r) => r.runtime === rt));
   // Every (n, preset, dataset, solver) a variant was measured on, in a stable order.
   const configs = [...new Set(variants.map((r) => `${r.n}|${r.preset}|${r.dataset}|${r.solver}`))]
-    .map((c) => c.split('|')).map(([n, preset, dataset, solver]) => ({ n: Number(n), preset, dataset, solver }))
+    .map((c) => c.split('|'))
+    .map(([n, preset, dataset, solver]) => ({ n: Number(n), preset, dataset, solver }))
     .sort((a, b) => a.n - b.n || a.dataset.localeCompare(b.dataset) || solverRank(a.solver) - solverRank(b.solver));
   // Single-threaded JS core, same runtime and configuration.
   const jsTime = (runtime, c) => allRows.find((r) => variantOf(r) === 'js' && matches({ runtime, ...c })(r))?.seconds;
   const cell = (r, base) => (r ? `${fmt(r.seconds)}${base ? ` (${ratio(base / r.seconds)})` : ''}` : '–');
   const label = (c) => `${c.n.toLocaleString('en-US')} ${c.preset}`;
 
-  const out = [`\n## Parallel and compiled variants
+  const out = [
+    `\n## Parallel and compiled variants
 
 Two variants of the same algorithm, kept in \`bench/\` (not exported by the library). Both are tested to
 return exactly the cells of single-threaded \`runSchedule\` from the same start, so only time differs.
@@ -200,7 +234,8 @@ return exactly the cells of single-threaded \`runSchedule\` from the same start,
   line to Rust (\`no_std\`, raw exports), \`wasm32-unknown-unknown\`, \`wasm-opt -O3\`; the schedule loop
   stays in JS. "wasm + simd128" is the same source built with \`-C target-feature=+simd128\`.
 
-In brackets: speedup over single-threaded JS with the same solver in the same runtime.`];
+In brackets: speedup over single-threaded JS with the same solver in the same runtime.`,
+  ];
 
   // Workers: one row per runtime and configuration, one column per thread count.
   const workers = variants.filter((r) => r.variant === 'workers');
@@ -214,13 +249,34 @@ In brackets: speedup over single-threaded JS with the same solver in the same ru
         const base = jsTime(runtime, c);
         const nat = find({ runtime: 'native', threads: nativeThreads, ...c });
         const most = [...ws].reverse().find((r) => r);
-        body.push([runtime, label(c), c.dataset, c.solver, fmt(base), ...ws.map((r) => cell(r, base)),
-          fmt(nat?.seconds), nat ? ratio(most.seconds / nat.seconds) : '–']);
+        body.push([
+          runtime,
+          label(c),
+          c.dataset,
+          c.solver,
+          fmt(base),
+          ...ws.map((r) => cell(r, base)),
+          fmt(nat?.seconds),
+          nat ? ratio(most.seconds / nat.seconds) : '–',
+        ]);
       }
     }
     out.push('\n### Workers: speedup by thread count\n');
-    out.push(table(['runtime', 'N, preset', 'dataset', 'solver', 'JS 1 thread', ...counts.map((t) => (t === 1 ? '1 thread' : `${t} threads`)),
-      `native ${nativeThreads} threads`, 'most threads / native'], body));
+    out.push(
+      table(
+        [
+          'runtime',
+          'N, preset',
+          'dataset',
+          'solver',
+          'JS 1 thread',
+          ...counts.map((t) => (t === 1 ? '1 thread' : `${t} threads`)),
+          `native ${nativeThreads} threads`,
+          'most threads / native',
+        ],
+        body,
+      ),
+    );
     out.push('\n"most threads / native" is the time with the most threads measured over upstream C++ on all cores.');
   }
 
@@ -235,13 +291,34 @@ In brackets: speedup over single-threaded JS with the same solver in the same ru
         const base = jsTime(runtime, c);
         const nat = find({ runtime: 'native', threads: 1, ...c });
         const best = Math.min(...ws.filter(Boolean).map((r) => r.seconds));
-        body.push([runtime, label(c), c.dataset, c.solver, fmt(base), ...ws.map((r) => cell(r, base)),
-          fmt(nat?.seconds), nat ? ratio(best / nat.seconds) : '–']);
+        body.push([
+          runtime,
+          label(c),
+          c.dataset,
+          c.solver,
+          fmt(base),
+          ...ws.map((r) => cell(r, base)),
+          fmt(nat?.seconds),
+          nat ? ratio(best / nat.seconds) : '–',
+        ]);
       }
     }
     out.push('\n### WASM against JS, single thread\n');
-    out.push(table(['runtime', 'N, preset', 'dataset', 'solver', 'JS', ...WASM_BUILDS.map(([, name]) => name),
-      'native 1 thread', 'best wasm / native'], body));
+    out.push(
+      table(
+        [
+          'runtime',
+          'N, preset',
+          'dataset',
+          'solver',
+          'JS',
+          ...WASM_BUILDS.map(([, name]) => name),
+          'native 1 thread',
+          'best wasm / native',
+        ],
+        body,
+      ),
+    );
   }
 
   // Shipping rule: against the default, i.e. JS with the solver the default rule picks (geometric).
@@ -266,15 +343,19 @@ those speedups is at least ${SHIP}x.
     const best = speedups.reduce((a, b) => (b.x > a.x ? b : a));
     const pass = worst.x >= SHIP;
     (pass ? passed : failed).push(name);
-    return `- ${name}: ${ratio(worst.x)} (${worst.runtime}, ${worst.dataset}) to ${ratio(best.x)} (${best.runtime}, `
-      + `${best.dataset}) over the default: **${pass ? 'passes' : 'does not pass'}**.`;
+    return (
+      `- ${name}: ${ratio(worst.x)} (${worst.runtime}, ${worst.dataset}) to ${ratio(best.x)} (${best.runtime}, ` +
+      `${best.dataset}) over the default: **${pass ? 'passes' : 'does not pass'}**.`
+    );
   };
   const lines = [];
   const passed = [];
   const failed = [];
   const counts = [...new Set(workers.map((r) => r.threads))].sort((a, b) => a - b);
   for (const threads of counts) {
-    const v = verdict(`workers, ${threads} thread${threads === 1 ? '' : 's'}`, (runtime, c) => find({ runtime, variant: 'workers', threads, ...c }));
+    const v = verdict(`workers, ${threads} thread${threads === 1 ? '' : 's'}`, (runtime, c) =>
+      find({ runtime, variant: 'workers', threads, ...c }),
+    );
     if (v) lines.push(v);
   }
   for (const [variant, name] of WASM_BUILDS) {
@@ -282,10 +363,12 @@ those speedups is at least ${SHIP}x.
     if (v) lines.push(v);
   }
   out.push(lines.join('\n'));
-  out.push(`
-So ${passed.length ? passed.join('; ') : 'no variant'} would qualify as an opt-in import, and `
-    + `${failed.length ? failed.join('; ') : 'none'} would stay in \`bench/\`. (Workers only help with threads to `
-    + 'spare, so an opt-in import would take the thread count as an option.) The public exports are unchanged '
-    + 'for now: shipping is a separate decision.');
+  out.push(
+    `
+So ${passed.length ? passed.join('; ') : 'no variant'} would qualify as an opt-in import, and ` +
+      `${failed.length ? failed.join('; ') : 'none'} would stay in \`bench/\`. (Workers only help with threads to ` +
+      'spare, so an opt-in import would take the thread count as an option.) The public exports are unchanged ' +
+      'for now: shipping is a separate decision.',
+  );
   return out;
 }

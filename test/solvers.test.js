@@ -11,7 +11,10 @@ function bruteForce(cost, k, m) {
   let best = Infinity;
   const used = new Array(m).fill(false);
   const go = (r, sum) => {
-    if (r === k) { best = Math.min(best, sum); return; }
+    if (r === k) {
+      best = Math.min(best, sum);
+      return;
+    }
     for (let c = 0; c < m; c++) {
       if (used[c]) continue;
       used[c] = true;
@@ -33,7 +36,8 @@ function windowProblem(random, w, kind) {
   const m = cellXY.length / 2;
   const k = random() < 0.5 ? m : 1 + Math.floor(random() * m);
   const pointXY = [];
-  const cx = 40 * random() - 20, cy = 40 * random() - 20;
+  const cx = 40 * random() - 20,
+    cy = 40 * random() - 20;
   for (let i = 0; i < k; i++) {
     if (kind === 'spread') pointXY.push(3 * w * random() - 2, 2 * w * random() - 2);
     else if (kind === 'cluster') pointXY.push(cx + random(), cy + random());
@@ -51,8 +55,15 @@ function windowProblem(random, w, kind) {
 function checkSolution(cost, k, m, rowToCol, total) {
   const cols = Array.from(rowToCol.subarray(0, k));
   assert.equal(new Set(cols).size, k, 'columns are distinct');
-  assert.ok(cols.every((c) => c >= 0 && c < m), 'columns in range');
-  assert.equal(total, cols.reduce((s, c, r) => s + cost[r * m + c], 0), 'returned total matches');
+  assert.ok(
+    cols.every((c) => c >= 0 && c < m),
+    'columns in range',
+  );
+  assert.equal(
+    total,
+    cols.reduce((s, c, r) => s + cost[r * m + c], 0),
+    'returned total matches',
+  );
 }
 
 for (const [name, Solver] of Object.entries(SOLVERS)) {
@@ -76,7 +87,8 @@ for (const [name, Solver] of Object.entries(SOLVERS)) {
     const random = sfc32(5);
     const reference = new Hungarian(144);
     const solver = new Solver(144);
-    const ref = new Int32Array(144), got = new Int32Array(144);
+    const ref = new Int32Array(144),
+      got = new Int32Array(144);
     let rectangular = 0;
     for (let trial = 0; trial < 600; trial++) {
       const w = [2, 3, 5, 8, 12][trial % 5];
@@ -101,7 +113,8 @@ test('assign gives the same cost with every solver', () => {
   const cases = [
     { points: Array.from({ length: 3000 }, () => [random(), random()]), opts: {} },
     { points: Array.from({ length: 2000 }, () => [random() ** 3, random()]), opts: { preset: 'quality' } },
-    { // clustered, with surplus cells
+    {
+      // clustered, with surplus cells
       points: Array.from({ length: 1500 }, (_, i) => [(i % 5) + 0.05 * random(), (i % 3) + 0.05 * random()]),
       opts: { grid: Grid.rectangle(50, 40), preset: 'fast' },
     },
@@ -110,8 +123,10 @@ test('assign gives the same cost with every solver', () => {
     const reference = assign(points, opts);
     for (const Solver of Object.values(SOLVERS)) {
       const result = assign(points, { ...opts, solver: Solver });
-      assert.ok(Math.abs(result.cost - reference.cost) <= 1e-9 * reference.cost,
-        `${Solver.name}: ${result.cost} vs ${reference.cost}`);
+      assert.ok(
+        Math.abs(result.cost - reference.cost) <= 1e-9 * reference.cost,
+        `${Solver.name}: ${result.cost} vs ${reference.cost}`,
+      );
     }
   }
 });

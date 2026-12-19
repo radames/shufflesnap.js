@@ -15,7 +15,10 @@ export function sfc32(seed) {
     z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35);
     return (z ^ (z >>> 16)) >>> 0;
   };
-  let a = splitmix32(), b = splitmix32(), c = splitmix32(), d = splitmix32();
+  let a = splitmix32(),
+    b = splitmix32(),
+    c = splitmix32(),
+    d = splitmix32();
   const next = () => {
     const t = (((a + b) | 0) + d) | 0;
     d = (d + 1) | 0;

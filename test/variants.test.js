@@ -8,8 +8,11 @@ import { SOLVERS as WORKER_SOLVERS, runScheduleWorkers } from '../bench/workers/
 import { loadWasm, runScheduleWasm } from '../bench/wasm/snap_wasm.js';
 
 // Grids large enough that a phase wakes more than 2 threads (see teamSize in parallel.js).
-const disc = Grid.fromRows(Array.from({ length: 80 }, (_, y) =>
-  Array.from({ length: 80 }, (_, x) => (x - 39.5) ** 2 + (y - 39.5) ** 2 < 39 ** 2)));
+const disc = Grid.fromRows(
+  Array.from({ length: 80 }, (_, y) =>
+    Array.from({ length: 80 }, (_, x) => (x - 39.5) ** 2 + (y - 39.5) ** 2 < 39 ** 2),
+  ),
+);
 const CASES = [
   { name: 'square', grid: Grid.rectangle(64, 64), n: 4096, window: 8 },
   { name: 'masked', grid: disc, n: disc.nCells - 200, window: 8 },
@@ -44,13 +47,23 @@ for (const c of CASES) {
   const { P, start, stages, expected } = problem(c);
 
   test(`workers match single-thread runSchedule cell for cell: ${c.name}`, async () => {
-    for (const [solver, threads] of [['hungarian', 1], ['hungarian', 2], ['hungarian', 4], ['geometric', 3]]) {
+    for (const [solver, threads] of [
+      ['hungarian', 1],
+      ['hungarian', 2],
+      ['hungarian', 4],
+      ['geometric', 3],
+    ]) {
       const pos = Int32Array.from(start);
       const moved = [];
       let largestTeam = 0;
       await runScheduleWorkers(P, c.grid, pos, stages, {
-        window: c.window, threads, solver: WORKER_SOLVERS[solver],
-        onPhase: (s) => { moved.push(s.moved); largestTeam = Math.max(largestTeam, s.team); },
+        window: c.window,
+        threads,
+        solver: WORKER_SOLVERS[solver],
+        onPhase: (s) => {
+          moved.push(s.moved);
+          largestTeam = Math.max(largestTeam, s.team);
+        },
       });
       const what = `${solver}, ${threads} threads`;
       assert.deepEqual(pos, expected[solver].pos, what);
@@ -65,7 +78,9 @@ for (const c of CASES) {
         const pos = Int32Array.from(start);
         const moved = [];
         runScheduleWasm(exports, P, c.grid, pos, stages, {
-          window: c.window, solver, onPhase: (s) => moved.push(s.moved),
+          window: c.window,
+          solver,
+          onPhase: (s) => moved.push(s.moved),
         });
         assert.deepEqual(pos, expected[solver].pos, `${build} build, ${solver}`);
         assert.deepEqual(moved, expected[solver].moved, `${build} build, ${solver}: same moves in every phase`);

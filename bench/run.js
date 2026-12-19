@@ -88,13 +88,24 @@ if (!process.argv.includes('--report')) {
               times.push((performance.now() - t0) / 1000);
             }
             const row = {
-              runtime, version: `${runtime} ${version}`, variant, solver, threads, dataset, n, preset,
-              seconds: median(times), times, costPerN: result.meanSqDisplacement,
+              runtime,
+              version: `${runtime} ${version}`,
+              variant,
+              solver,
+              threads,
+              dataset,
+              n,
+              preset,
+              seconds: median(times),
+              times,
+              costPerN: result.meanSqDisplacement,
             };
             merge(row);
-            console.log(`${runtime} ${variant.padEnd(8)} ${dataset.padEnd(16)} ${String(n).padStart(7)} `
-              + `${preset.padEnd(9)} ${solver.padEnd(16)} ${String(threads).padStart(2)} `
-              + `${row.seconds.toFixed(3).padStart(8)} s  cost/N ${row.costPerN.toFixed(4)}`);
+            console.log(
+              `${runtime} ${variant.padEnd(8)} ${dataset.padEnd(16)} ${String(n).padStart(7)} ` +
+                `${preset.padEnd(9)} ${solver.padEnd(16)} ${String(threads).padStart(2)} ` +
+                `${row.seconds.toFixed(3).padStart(8)} s  cost/N ${row.costPerN.toFixed(4)}`,
+            );
             results.machine = `${os.cpus()[0].model}, ${os.cpus().length} cores`;
             writeFileSync(RESULTS, JSON.stringify(results, null, 1) + '\n'); // keep partial runs
           }

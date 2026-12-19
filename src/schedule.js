@@ -37,18 +37,16 @@ export function strides(length, window, ratio, startStride) {
  * rounds each, the shorter axis waits at stride 1, and a final stride-1 stage runs
  * until no point moves (or `finalRounds` rounds, if given).
  */
-export function buildSchedule(width, height, {
-  window = 6,
-  schedule = 'halving',
-  ratio = 2,
-  startStride = null,
-  roundsPerStride = 1,
-  finalRounds = null,
-} = {}) {
+export function buildSchedule(
+  width,
+  height,
+  { window = 6, schedule = 'halving', ratio = 2, startStride = null, roundsPerStride = 1, finalRounds = null } = {},
+) {
   if (Array.isArray(schedule)) return schedule.map((s) => ({ ...s }));
-  const final = finalRounds == null
-    ? { sx: 1, sy: 1, rounds: Infinity, untilStable: true }
-    : { sx: 1, sy: 1, rounds: finalRounds, untilStable: true };
+  const final =
+    finalRounds == null
+      ? { sx: 1, sy: 1, rounds: Infinity, untilStable: true }
+      : { sx: 1, sy: 1, rounds: finalRounds, untilStable: true };
   if (schedule === 'flat') return [final];
   if (schedule === 'halving') ratio = 2;
   else if (schedule !== 'geometric') {
@@ -74,5 +72,10 @@ export function buildSchedule(width, height, {
 export function defaultOffsets(window) {
   const h = Math.floor(window / 2);
   if (h === 0) return [[0, 0]];
-  return [[0, 0], [0, h], [h, 0], [h, h]];
+  return [
+    [0, 0],
+    [0, h],
+    [h, 0],
+    [h, h],
+  ];
 }

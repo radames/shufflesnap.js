@@ -10,9 +10,14 @@ import { sfc32 } from '../src/random.js';
 function referenceGroups(grid, sx, sy, w, ox, oy) {
   const groups = new Map();
   for (let c = 0; c < grid.nCells; c++) {
-    const x = grid.col[c], y = grid.row[c];
-    const key = [x % sx, y % sy, Math.floor((Math.floor(x / sx) + w - ox) / w),
-      Math.floor((Math.floor(y / sy) + w - oy) / w)].join();
+    const x = grid.col[c],
+      y = grid.row[c];
+    const key = [
+      x % sx,
+      y % sy,
+      Math.floor((Math.floor(x / sx) + w - ox) / w),
+      Math.floor((Math.floor(y / sy) + w - oy) / w),
+    ].join();
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(c);
   }
@@ -21,17 +26,35 @@ function referenceGroups(grid, sx, sy, w, ox, oy) {
 
 function grids() {
   const random = sfc32(3);
-  const holes = (w, h, keep) => Grid.fromMask(Array.from({ length: w * h }, () => random() < keep), w, h);
+  const holes = (w, h, keep) =>
+    Grid.fromMask(
+      Array.from({ length: w * h }, () => random() < keep),
+      w,
+      h,
+    );
   return [
-    Grid.rectangle(1, 1), Grid.rectangle(7, 5), Grid.rectangle(14, 14), Grid.rectangle(40, 9),
-    Grid.rectangle(61, 97), holes(30, 30, 0.6), holes(61, 47, 0.9), holes(13, 40, 0.3),
+    Grid.rectangle(1, 1),
+    Grid.rectangle(7, 5),
+    Grid.rectangle(14, 14),
+    Grid.rectangle(40, 9),
+    Grid.rectangle(61, 97),
+    holes(30, 30, 0.6),
+    holes(61, 47, 0.9),
+    holes(13, 40, 0.3),
     Grid.forCount(1000, { partial: 'center' }),
   ];
 }
 
 test('every tiling covers each usable cell exactly once, except windows with < 2 cells', () => {
   for (const grid of grids()) {
-    for (const [sx, sy] of [[1, 1], [2, 2], [4, 1], [3, 5], [8, 16], [32, 32]]) {
+    for (const [sx, sy] of [
+      [1, 1],
+      [2, 2],
+      [4, 1],
+      [3, 5],
+      [8, 16],
+      [32, 32],
+    ]) {
       for (const w of [5, 6, 8]) {
         for (const [ox, oy] of defaultOffsets(w)) {
           const win = makeWindows(grid, sx, sy, w, ox, oy);
@@ -46,7 +69,8 @@ test('every tiling covers each usable cell exactly once, except windows with < 2
           // Expected: the reference groups with at least 2 cells.
           const expected = new Set();
           for (const cells of referenceGroups(grid, sx, sy, w, ox, oy).values()) {
-            if (cells.length >= 2) expected.add(cells.join()); // already sorted by id
+            if (cells.length >= 2)
+              expected.add(cells.join()); // already sorted by id
             else assert.equal(seen[cells[0]], 0);
           }
           assert.deepEqual(got, expected, `${grid.width}x${grid.height} s=${sx},${sy} w=${w} o=${ox},${oy}`);

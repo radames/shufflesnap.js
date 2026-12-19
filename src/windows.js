@@ -29,8 +29,10 @@ export function makeWindows(grid, sx, sy, w, ox, oy) {
       for (let v0 = -shiftY; v0 < rows; v0 += w) {
         for (let u0 = -shiftX; u0 < cols; u0 += w) {
           // Clip the window [u0, u0 + w) x [v0, v0 + w) to the subgrid.
-          const i0 = Math.max(0, u0), i1 = Math.min(cols, u0 + w);
-          const j0 = Math.max(0, v0), j1 = Math.min(rows, v0 + w);
+          const i0 = Math.max(0, u0),
+            i1 = Math.min(cols, u0 + w);
+          const j0 = Math.max(0, v0),
+            j1 = Math.min(rows, v0 + w);
           if (i0 >= i1 || j0 >= j1) continue;
           const first = n;
           for (let j = j0; j < j1; j++) {

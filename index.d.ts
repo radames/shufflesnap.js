@@ -27,10 +27,7 @@ export class Grid {
   readonly pitch: [number, number];
 
   static rectangle(width: number, height: number, options?: GridOptions): Grid;
-  static forCount(
-    n: number,
-    options?: GridOptions & { aspect?: number; partial?: 'center' | 'start' | 'free' },
-  ): Grid;
+  static forCount(n: number, options?: GridOptions & { aspect?: number; partial?: 'center' | 'start' | 'free' }): Grid;
   static fromMask(flatMask: ArrayLike<unknown>, width: number, height: number, options?: GridOptions): Grid;
   /** Rows top to bottom: arrays (truthy = usable) or strings ('.' and ' ' = unusable). */
   static fromRows(rows: ArrayLike<unknown>[] | string[], options?: GridOptions): Grid;
@@ -69,8 +66,12 @@ export interface WindowSolverClass {
   new (maxCols: number): {
     /** Optimal total for a k x m cost matrix, k <= m; the coordinates are optional hints. */
     solve(
-      cost: Float64Array, k: number, m: number, rowToCol: Int32Array,
-      pointXY?: Float64Array, cellXY?: Float64Array,
+      cost: Float64Array,
+      k: number,
+      m: number,
+      rowToCol: Int32Array,
+      pointXY?: Float64Array,
+      cellXY?: Float64Array,
     ): number;
   };
 }
@@ -149,7 +150,14 @@ export function makeWindows(grid: Grid, sx: number, sy: number, w: number, ox: n
 export class Hungarian {
   constructor(maxCols: number);
   /** Optimal total of cost[r * m + rowToCol[r]] for a k x m matrix, k <= m. */
-  solve(cost: Float64Array, k: number, m: number, rowToCol: Int32Array, pointXY?: Float64Array, cellXY?: Float64Array): number;
+  solve(
+    cost: Float64Array,
+    k: number,
+    m: number,
+    rowToCol: Int32Array,
+    pointXY?: Float64Array,
+    cellXY?: Float64Array,
+  ): number;
 }
 
 export function sfc32(seed: number): () => number;

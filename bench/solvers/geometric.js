@@ -158,7 +158,8 @@ export class Geometric {
       }
       for (let j = 0; j < m; j++) {
         const c = cellXY[2 * j + t] - c0;
-        let lo = 0, hi = nv; // lower bound of c in cv (it is always there)
+        let lo = 0,
+          hi = nv; // lower bound of c in cv (it is always there)
         while (lo < hi) {
           const mid = (lo + hi) >> 1;
           if (cv[mid] < c) lo = mid + 1;
@@ -223,7 +224,10 @@ export class Geometric {
       unscanned[j] = j;
       dist[j] = Infinity;
     }
-    let nUnscanned = m, nRows = 0, i = start, sink = -1;
+    let nUnscanned = m,
+      nRows = 0,
+      i = start,
+      sink = -1;
     let minVal = 0;
     while (sink < 0) {
       scannedRows[nRows++] = i;

@@ -66,7 +66,9 @@ export function solveWindows(state, windows, lastSolved, phaseId, from, to, dead
   const { P, cx, cy, occ, pos, stamp, ws } = state;
   const { solver, cost, pointXY, cellXY, points, curCol, newCol, oldOcc, newOcc } = ws;
   const { start, cells } = windows;
-  let solved = 0, improved = 0, moved = 0;
+  let solved = 0,
+    improved = 0,
+    moved = 0;
 
   for (let win = from; win < to; win++) {
     // Checking the clock costs time too, so look only every 16 windows.
@@ -174,13 +176,13 @@ export function checkStart(P, grid, pos, stages, window, timeBudget) {
  *
  * @returns {{finished: boolean}} finished is false if the time budget ran out first
  */
-export function runSchedule(P, grid, pos, stages, {
-  window = 6,
-  offsets = defaultOffsets(window),
-  timeBudget = null,
-  onPhase = null,
-  solver = Hungarian,
-} = {}) {
+export function runSchedule(
+  P,
+  grid,
+  pos,
+  stages,
+  { window = 6, offsets = defaultOffsets(window), timeBudget = null, onPhase = null, solver = Hungarian } = {},
+) {
   const t0 = performance.now();
   const occ = checkStart(P, grid, pos, stages, window, timeBudget);
   const deadline = timeBudget == null ? Infinity : t0 + timeBudget * 1000;
@@ -229,7 +231,9 @@ export function runSchedule(P, grid, pos, stages, {
 export function assign(points, options = {}) {
   const job = prepareAssign(points, options);
   const { finished } = runSchedule(job.P, job.grid, job.pos, job.stages, {
-    window: job.window, timeBudget: job.timeBudget, solver: options.solver ?? Hungarian,
+    window: job.window,
+    timeBudget: job.timeBudget,
+    solver: options.solver ?? Hungarian,
   });
   return assignResult(job, finished);
 }
@@ -239,15 +243,18 @@ export function assign(points, options = {}) {
  * points, pick the start and build the stages. `timeBudget` is what is left of it.
  * Split out so that the variants in bench/ can run their own schedule in between.
  */
-export function prepareAssign(points, {
-  grid = null,
-  preset = 'balanced',
-  window = null,
-  normalize = 'bbox',
-  seed = 0,
-  init = 'random',
-  timeBudget = null,
-} = {}) {
+export function prepareAssign(
+  points,
+  {
+    grid = null,
+    preset = 'balanced',
+    window = null,
+    normalize = 'bbox',
+    seed = 0,
+    init = 'random',
+    timeBudget = null,
+  } = {},
+) {
   const t0 = performance.now();
   if (!(preset in PRESETS)) throw new Error(`preset must be one of ${Object.keys(PRESETS).join(', ')}`);
   if (!MODES.includes(normalize)) throw new Error(`normalize must be one of ${MODES.join(', ')}`);
@@ -269,7 +276,9 @@ export function prepareAssign(points, {
   else pos = Int32Array.from(init); // checked for range and duplicates by runSchedule
 
   const stages = buildSchedule(grid.width, grid.height, {
-    window, schedule: 'geometric', ratio: PRESETS[preset].ratio,
+    window,
+    schedule: 'geometric',
+    ratio: PRESETS[preset].ratio,
   });
   const remaining = timeBudget == null ? null : Math.max(0, timeBudget - (performance.now() - t0) / 1000);
   return { P, grid, pos, stages, window, timeBudget: remaining };

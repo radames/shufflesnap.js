@@ -1,0 +1,9 @@
+node_modules
+package-lock.json
+bench/data/
+bench/results.json
+bench/python_baseline.json
+test/fixtures/*.json
+bench/wasm/target/
+*.wasm
+BENCHMARKS.md

@@ -17,8 +17,15 @@ else self.onmessage = (event) => start(event.data);
 async function start({ id, window, solver, mem }) {
   const Solver = (await import(solver.url))[solver.name];
   const { ctl } = mem;
-  const state = { P: mem.P, cx: mem.cx, cy: mem.cy, occ: mem.occ, pos: mem.pos, stamp: mem.stamp,
-    ws: makeWorkspace(window, Solver) };
+  const state = {
+    P: mem.P,
+    cx: mem.cx,
+    cy: mem.cy,
+    occ: mem.occ,
+    pos: mem.pos,
+    stamp: mem.stamp,
+    ws: makeWorkspace(window, Solver),
+  };
   reply('ready');
 
   for (let seen = 0; ;) {

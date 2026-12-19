@@ -24,21 +24,53 @@ test('Grid.fromRows, cell order, centers and pitch', () => {
   assert.deepEqual(Array.from(g.row), [0, 1, 1, 1]);
   assert.deepEqual(Array.from(g.cx), [2, 0, 2, 4]);
   assert.deepEqual(Array.from(g.cy), [0, 0.5, 0.5, 0.5]);
-  assert.deepEqual(Array.from(Grid.fromRows([[0, 1], [true, false]]).index), [-1, 0, 1, -1]);
+  assert.deepEqual(
+    Array.from(
+      Grid.fromRows([
+        [0, 1],
+        [true, false],
+      ]).index,
+    ),
+    [-1, 0, 1, -1],
+  );
   assert.throws(() => Grid.fromRows(['..']), /no usable cells/);
 });
 
 test('points: nested or flat input, normalization modes', () => {
-  assert.deepEqual(Array.from(toFlatPoints([[1, 2], [3, 4]])), [1, 2, 3, 4]);
+  assert.deepEqual(
+    Array.from(
+      toFlatPoints([
+        [1, 2],
+        [3, 4],
+      ]),
+    ),
+    [1, 2, 3, 4],
+  );
   assert.deepEqual(Array.from(toFlatPoints([1, 2, 3, 4])), [1, 2, 3, 4]);
   assert.throws(() => toFlatPoints([[0, NaN]]));
   const grid = Grid.rectangle(5, 3); // centers span [0, 4] x [0, 2]
-  const P = toFlatPoints([[10, 10], [20, 30], [15, 20]]);
+  const P = toFlatPoints([
+    [10, 10],
+    [20, 30],
+    [15, 20],
+  ]);
   assert.deepEqual(Array.from(normalizePoints(P, grid, 'bbox')), [0, 0, 4, 2, 2, 1]);
   // fit: scale min(4/10, 2/20) = 0.1, centered at (2, 1)
   const fit = Array.from(normalizePoints(P, grid, 'fit'));
   [1.5, 0, 2.5, 2, 2, 1].forEach((v, i) => assert.ok(Math.abs(fit[i] - v) < 1e-12));
   assert.equal(normalizePoints(P, grid, 'none'), P);
   // An axis where all points coincide goes to the middle.
-  assert.deepEqual(Array.from(normalizePoints(toFlatPoints([[1, 5], [2, 5]]), grid, 'bbox')), [0, 1, 4, 1]);
+  assert.deepEqual(
+    Array.from(
+      normalizePoints(
+        toFlatPoints([
+          [1, 5],
+          [2, 5],
+        ]),
+        grid,
+        'bbox',
+      ),
+    ),
+    [0, 1, 4, 1],
+  );
 });

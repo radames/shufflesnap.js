@@ -19,9 +19,8 @@ export const SOLVERS = { hungarian: 0, geometric: 1 };
 export async function loadWasm({ simd = false } = {}) {
   const url = new URL(simd ? './shufflesnap_simd.wasm' : './shufflesnap.wasm', import.meta.url);
   // The runtime-specific part: files are read from disk in node, bun and deno, fetched in browsers.
-  const bytes = url.protocol === 'file:'
-    ? (await import('node:fs')).readFileSync(url)
-    : await (await fetch(url)).arrayBuffer();
+  const bytes =
+    url.protocol === 'file:' ? (await import('node:fs')).readFileSync(url) : await (await fetch(url)).arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes);
   return instance.exports;
 }
@@ -30,12 +29,14 @@ export async function loadWasm({ simd = false } = {}) {
  * Like runSchedule (src/snap.js), with the same result. `wasm` is from loadWasm().
  * Options: window, offsets, onPhase, solver ('hungarian' or 'geometric'). No time budget.
  */
-export function runScheduleWasm(wasm, P, grid, pos, stages, {
-  window = 6,
-  offsets = defaultOffsets(window),
-  solver = 'hungarian',
-  onPhase = null,
-} = {}) {
+export function runScheduleWasm(
+  wasm,
+  P,
+  grid,
+  pos,
+  stages,
+  { window = 6, offsets = defaultOffsets(window), solver = 'hungarian', onPhase = null } = {},
+) {
   if (!(solver in SOLVERS)) throw new Error(`solver must be one of ${Object.keys(SOLVERS).join(', ')}`);
   const occ = checkStart(P, grid, pos, stages, window, null);
   const N = pos.length;
@@ -48,7 +49,13 @@ export function runScheduleWasm(wasm, P, grid, pos, stages, {
   const f64 = (n) => ({ Type: Float64Array, n, at: wasm.reserve(8 * n) });
   const i32 = (n) => ({ Type: Int32Array, n, at: wasm.reserve(4 * n) });
   const at = {
-    P: f64(2 * N), cx: f64(M), cy: f64(M), occ: i32(M), pos: i32(N), stamp: i32(M), counts: i32(3),
+    P: f64(2 * N),
+    cx: f64(M),
+    cy: f64(M),
+    occ: i32(M),
+    pos: i32(N),
+    stamp: i32(M),
+    counts: i32(3),
     tilings: offsets.map(() => ({ start: i32(maxWindows + 1), cells: i32(M), lastSolved: i32(maxWindows) })),
   };
   const ws = wasm.new_workspace(window * window);
@@ -77,8 +84,24 @@ export function runScheduleWasm(wasm, P, grid, pos, stages, {
       for (let k = 0; k < tilings.length; k++) {
         const { start, cells, lastSolved } = at.tilings[k];
         const count = tilings[k].count;
-        wasm.solve_windows(ws, SOLVERS[solver], at.P.at, at.cx.at, at.cy.at, at.occ.at, at.pos.at, at.stamp.at,
-          N, M, start.at, cells.at, count, lastSolved.at, phaseId++, at.counts.at);
+        wasm.solve_windows(
+          ws,
+          SOLVERS[solver],
+          at.P.at,
+          at.cx.at,
+          at.cy.at,
+          at.occ.at,
+          at.pos.at,
+          at.stamp.at,
+          N,
+          M,
+          start.at,
+          cells.at,
+          count,
+          lastSolved.at,
+          phaseId++,
+          at.counts.at,
+        );
         const [solved, improved, moved] = counts;
         roundMoves += moved;
         if (onPhase) onPhase({ stage: s, round, phase: k, sx, sy, windows: count, solved, improved, moved });

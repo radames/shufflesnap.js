@@ -8,7 +8,10 @@ function bruteForce(cost, k, m) {
   let best = Infinity;
   const usedCols = new Array(m).fill(false);
   const go = (r, sum) => {
-    if (r === k) { best = Math.min(best, sum); return; }
+    if (r === k) {
+      best = Math.min(best, sum);
+      return;
+    }
     for (let c = 0; c < m; c++) {
       if (usedCols[c]) continue;
       usedCols[c] = true;

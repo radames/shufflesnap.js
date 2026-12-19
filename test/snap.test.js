@@ -22,8 +22,15 @@ test('cost never increases across phases and the result is injective (incl. surp
     { n: 900, grid: Grid.rectangle(30, 30), window: 8 },
     { n: 700, grid: Grid.rectangle(40, 25), window: 5 }, // 300 surplus cells
     { n: 400, grid: Grid.forCount(400, { aspect: 2, partial: 'free' }), window: 6 },
-    { n: 500, grid: Grid.fromRows(Array.from({ length: 30 }, (_, y) =>
-      Array.from({ length: 30 }, (_, x) => (x - 14.5) ** 2 + (y - 14.5) ** 2 < 220))), window: 12 },
+    {
+      n: 500,
+      grid: Grid.fromRows(
+        Array.from({ length: 30 }, (_, y) =>
+          Array.from({ length: 30 }, (_, x) => (x - 14.5) ** 2 + (y - 14.5) ** 2 < 220),
+        ),
+      ),
+      window: 12,
+    },
   ];
   for (const { n, grid, window } of cases) {
     const P = new Float64Array(n * 2);
@@ -81,7 +88,17 @@ test('assign: defaults, flat input, explicit init, options', () => {
 
   assert.throws(() => assign(pts, { grid: Grid.rectangle(10, 10) }), /do not fit/);
   assert.throws(() => assign(pts, { preset: 'nope' }));
-  assert.throws(() => assign([[0, 0], [1, 1]], { init: [0, 0] }), /share a cell/);
+  assert.throws(
+    () =>
+      assign(
+        [
+          [0, 0],
+          [1, 1],
+        ],
+        { init: [0, 0] },
+      ),
+    /share a cell/,
+  );
 });
 
 test('timeBudget: 0 returns the start unfinished', () => {
@@ -102,10 +119,14 @@ for (const file of readdirSync(dir).filter((f) => f.startsWith('parity_'))) {
     const fx = JSON.parse(readFileSync(new URL(file, dir)));
     const grid = Grid.fromMask(fx.mask, fx.width, fx.height, { pitch: fx.pitch });
     const stages = buildSchedule(grid.width, grid.height, {
-      window: fx.window, schedule: 'geometric', ratio: Math.SQRT2,
+      window: fx.window,
+      schedule: 'geometric',
+      ratio: Math.SQRT2,
     });
-    assert.deepEqual(stages.map((s) => [s.sx, s.sy, s.rounds === Infinity ? -1 : s.rounds, +s.untilStable]),
-      fx.stages);
+    assert.deepEqual(
+      stages.map((s) => [s.sx, s.sy, s.rounds === Infinity ? -1 : s.rounds, +s.untilStable]),
+      fx.stages,
+    );
     const P = Float64Array.from(fx.points);
     const pos = Int32Array.from(fx.start);
     const { finished } = runSchedule(P, grid, pos, stages, { window: fx.window });

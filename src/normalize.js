@@ -34,14 +34,19 @@ export function normalizePoints(P, grid, mode = 'bbox') {
   if (!MODES.includes(mode)) throw new Error(`normalize must be one of ${MODES.join(', ')}`);
   if (mode === 'none' || P.length === 0) return P;
 
-  const pmin = [Infinity, Infinity], pmax = [-Infinity, -Infinity];
+  const pmin = [Infinity, Infinity],
+    pmax = [-Infinity, -Infinity];
   for (let i = 0; i < P.length; i++) {
     const a = i & 1;
     if (P[i] < pmin[a]) pmin[a] = P[i];
     if (P[i] > pmax[a]) pmax[a] = P[i];
   }
-  const cmin = [Infinity, Infinity], cmax = [-Infinity, -Infinity];
-  for (const [a, C] of [[0, grid.cx], [1, grid.cy]]) {
+  const cmin = [Infinity, Infinity],
+    cmax = [-Infinity, -Infinity];
+  for (const [a, C] of [
+    [0, grid.cx],
+    [1, grid.cy],
+  ]) {
     for (let c = 0; c < C.length; c++) {
       if (C[c] < cmin[a]) cmin[a] = C[c];
       if (C[c] > cmax[a]) cmax[a] = C[c];

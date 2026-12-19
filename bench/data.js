@@ -49,7 +49,8 @@ export const DATASETS = {
   checkerboard(n, random) {
     const P = new Float64Array(2 * n);
     for (let i = 0; i < n;) {
-      const x = random(), y = random();
+      const x = random(),
+        y = random();
       if ((Math.floor(4 * x) + Math.floor(4 * y)) % 2 === 0) {
         P[2 * i] = x;
         P[2 * i + 1] = y;

@@ -16,8 +16,16 @@ import { solveWindows } from '../../src/snap.js';
 export const CHUNK = 8;
 
 // Slots of ctl. GO + t is thread t's wake-up counter: bumped to start a phase, -1 to stop.
-export const TILING = 0, PHASE_ID = 1, COUNT = 2, NEXT = 3, DONE = 4;
-export const SOLVED = 5, IMPROVED = 6, MOVED = 7, FAILED = 8, GO = 9;
+export const TILING = 0,
+  PHASE_ID = 1,
+  COUNT = 2,
+  NEXT = 3,
+  DONE = 4;
+export const SOLVED = 5,
+  IMPROVED = 6,
+  MOVED = 7,
+  FAILED = 8,
+  GO = 9;
 
 /** An array of `Type` over shared memory, optionally filled from `source`. */
 export function shared(Type, length, source = null) {
@@ -37,7 +45,9 @@ export function work(ctl, mem, state) {
   const count = Atomics.load(ctl, COUNT);
   const windows = mem.tilings[k];
   const lastSolved = mem.lastSolved[k];
-  let solved = 0, improved = 0, moved = 0;
+  let solved = 0,
+    improved = 0,
+    moved = 0;
   for (let from; (from = Atomics.add(ctl, NEXT, CHUNK)) < count;) {
     const s = solveWindows(state, windows, lastSolved, phaseId, from, Math.min(from + CHUNK, count));
     solved += s.solved;

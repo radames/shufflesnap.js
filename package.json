@@ -37,9 +37,14 @@
   },
   "types": "./index.d.ts",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
   }
 }

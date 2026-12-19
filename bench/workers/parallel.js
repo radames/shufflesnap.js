@@ -44,13 +44,19 @@ export function teamSize(threads, nWindows, window) {
  * (default: all cores), solver ({url, name}, default SOLVERS.hungarian).
  * No time budget: a phase always runs to the end.
  */
-export async function runScheduleWorkers(P, grid, pos, stages, {
-  window = 6,
-  offsets = defaultOffsets(window),
-  threads = defaultThreads(),
-  solver = SOLVERS.hungarian,
-  onPhase = null,
-} = {}) {
+export async function runScheduleWorkers(
+  P,
+  grid,
+  pos,
+  stages,
+  {
+    window = 6,
+    offsets = defaultOffsets(window),
+    threads = defaultThreads(),
+    solver = SOLVERS.hungarian,
+    onPhase = null,
+  } = {},
+) {
   const occ = checkStart(P, grid, pos, stages, window, null);
   const M = grid.nCells;
   // Every window has at least 2 cells, so a tiling has at most M / 2 windows.
@@ -68,10 +74,18 @@ export async function runScheduleWorkers(P, grid, pos, stages, {
   };
   const { ctl } = mem;
   const Solver = (await import(solver.url))[solver.name];
-  const state = { P: mem.P, cx: mem.cx, cy: mem.cy, occ: mem.occ, pos: mem.pos, stamp: mem.stamp,
-    ws: makeWorkspace(window, Solver) };
+  const state = {
+    P: mem.P,
+    cx: mem.cx,
+    cy: mem.cy,
+    occ: mem.occ,
+    pos: mem.pos,
+    stamp: mem.stamp,
+    ws: makeWorkspace(window, Solver),
+  };
   const workers = await Promise.all(
-    Array.from({ length: threads - 1 }, (_, i) => startWorker({ id: i + 1, window, solver, mem })));
+    Array.from({ length: threads - 1 }, (_, i) => startWorker({ id: i + 1, window, solver, mem })),
+  );
 
   // One phase on a team of threads; the caller is member 0.
   function runPhase(k, phaseId, count, team) {
@@ -86,7 +100,11 @@ export async function runScheduleWorkers(P, grid, pos, stages, {
     work(ctl, mem, state);
     for (let done; (done = Atomics.load(ctl, DONE)) < team - 1;) Atomics.wait(ctl, DONE, done);
     if (Atomics.load(ctl, FAILED)) throw new Error('a worker failed (its error is printed above)');
-    return { solved: Atomics.load(ctl, SOLVED), improved: Atomics.load(ctl, IMPROVED), moved: Atomics.load(ctl, MOVED) };
+    return {
+      solved: Atomics.load(ctl, SOLVED),
+      improved: Atomics.load(ctl, IMPROVED),
+      moved: Atomics.load(ctl, MOVED),
+    };
   }
 
   try {
@@ -129,7 +147,9 @@ export async function assignWorkers(points, options = {}) {
   if (options.timeBudget != null) throw new Error('the workers variant has no time budget');
   const job = prepareAssign(points, options);
   await runScheduleWorkers(job.P, job.grid, job.pos, job.stages, {
-    window: job.window, threads: options.threads, solver: options.solver,
+    window: job.window,
+    threads: options.threads,
+    solver: options.solver,
   });
   return assignResult(job, true);
 }
