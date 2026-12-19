@@ -1,0 +1,1252 @@
+{
+ "rows": [
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.11546558298869058,
+   "times": [
+    0.11515100003452972,
+    0.11489145900122821,
+    0.11677475000033155,
+    0.11546558298869058,
+    0.11557554197497666
+   ],
+   "costPerN": 1.1904498234514513
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.029428625013679266,
+   "times": [
+    0.029935916943941265,
+    0.029648374998942018,
+    0.028860207996331155,
+    0.029388667026069015,
+    0.029428625013679266
+   ],
+   "costPerN": 1.1904498234514513
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.06254125002305955,
+   "times": [
+    0.06307437497889623,
+    0.06254125002305955,
+    0.062093666987493634,
+    0.06324008299270645,
+    0.062015999981667846
+   ],
+   "costPerN": 1.1904498234514513
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.01643025001976639,
+   "times": [
+    0.0160160000086762,
+    0.01643025001976639,
+    0.0164309159736149,
+    0.016539708012714982,
+    0.016319707967340946
+   ],
+   "costPerN": 1.1904498234514513
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.29767245799303055,
+   "times": [
+    0.29815462505212054,
+    0.2996664590318687,
+    0.2968478329712525,
+    0.29767245799303055,
+    0.29744166700402275
+   ],
+   "costPerN": 1.174148038364329
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.05180087499320507,
+   "times": [
+    0.05184808297781274,
+    0.051720499992370605,
+    0.05139345797942951,
+    0.052510791982058436,
+    0.05180087499320507
+   ],
+   "costPerN": 1.174148038364329
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.13934450002852827,
+   "times": [
+    0.13934450002852827,
+    0.1402979579870589,
+    0.14007620798656717,
+    0.13869300001533702,
+    0.13880145800067112
+   ],
+   "costPerN": 1.174148038364329
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.02531379199353978,
+   "times": [
+    0.025037874991539866,
+    0.02531279099639505,
+    0.02531379199353978,
+    0.025390791008248925,
+    0.025918708997778594
+   ],
+   "costPerN": 1.174148038364329
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.7463600829942152,
+   "times": [
+    0.7463712909957394,
+    0.7453957090037875,
+    0.7463600829942152,
+    0.7443703340250067,
+    0.7507167080184445
+   ],
+   "costPerN": 1.1679094053956136
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.14493679197039455,
+   "times": [
+    0.14243579196045175,
+    0.14494874997762963,
+    0.14531400002306327,
+    0.14460179198067635,
+    0.14493679197039455
+   ],
+   "costPerN": 1.1679094053956136
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.30369625001912937,
+   "times": [
+    0.3036096249707043,
+    0.3025715419789776,
+    0.3110028749797493,
+    0.3040109580033459,
+    0.30369625001912937
+   ],
+   "costPerN": 1.1679094053956136
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.05489845899865031,
+   "times": [
+    0.056545125029515475,
+    0.05489845899865031,
+    0.05515308299800381,
+    0.05452779197366908,
+    0.05478683300316334
+   ],
+   "costPerN": 1.1679094053956136
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.2881549160229042,
+   "times": [
+    0.2870167500223033,
+    0.29307433299254626,
+    0.2878682499867864,
+    0.2881549160229042,
+    0.29366787505568936
+   ],
+   "costPerN": 221.99865023682545
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.0649387079756707,
+   "times": [
+    0.06434016698040068,
+    0.06473487499170005,
+    0.0649387079756707,
+    0.06627845799084753,
+    0.06658354203682393
+   ],
+   "costPerN": 221.99865023682545
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.08721883298130706,
+   "times": [
+    0.08627550001256168,
+    0.10785562498494983,
+    0.08736795803997666,
+    0.08721883298130706,
+    0.08711137500358745
+   ],
+   "costPerN": 221.99865023682545
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.02083845902234316,
+   "times": [
+    0.02055750001454726,
+    0.0211673749727197,
+    0.021425915998406708,
+    0.020345166034530848,
+    0.02083845902234316
+   ],
+   "costPerN": 221.99865023682545
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.9296445840154774,
+   "times": [
+    0.9248776670428924,
+    0.9235965420375578,
+    0.9296445840154774,
+    0.9398758750176057,
+    0.9515075839590281
+   ],
+   "costPerN": 221.97166070517176
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.15168570796959102,
+   "times": [
+    0.15066187496995553,
+    0.15168570796959102,
+    0.1494864160194993,
+    0.16059354098979384,
+    0.15269741602241993
+   ],
+   "costPerN": 221.97166070517176
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.2678171250154264,
+   "times": [
+    0.2685129170422442,
+    0.2673897090135142,
+    0.2661350829876028,
+    0.2736367920297198,
+    0.2678171250154264
+   ],
+   "costPerN": 221.97166070517176
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.04396187496604398,
+   "times": [
+    0.043442292022518814,
+    0.0470815830049105,
+    0.04866166599094868,
+    0.04396187496604398,
+    0.0432708750013262
+   ],
+   "costPerN": 221.97166070517176
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 2.9895219590398483,
+   "times": [
+    3.002474666980561,
+    2.991877041000407,
+    2.9895219590398483,
+    2.98642445798032,
+    2.979050207999535
+   ],
+   "costPerN": 221.95433809819102
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.5347044999944046,
+   "times": [
+    0.5403976660454646,
+    0.5322673330083489,
+    0.5338314999826252,
+    0.5347044999944046,
+    0.5365111249848269
+   ],
+   "costPerN": 221.95433809819102
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.814437374996487,
+   "times": [
+    0.8184376660501584,
+    0.814437374996487,
+    0.8132848750101402,
+    0.816838665981777,
+    0.8133202079916373
+   ],
+   "costPerN": 221.95433809819102
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.14289208402624354,
+   "times": [
+    0.14454629202373326,
+    0.14231504197232425,
+    0.1427780829835683,
+    0.14289208402624354,
+    0.1452091250102967
+   ],
+   "costPerN": 221.95433809819102
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.24859195901080966,
+   "times": [
+    0.24926816602237523,
+    0.24815020797541365,
+    0.24859195901080966,
+    0.24956054199719802,
+    0.24786916701123118
+   ],
+   "costPerN": 71.54636983646469
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.05794383300235495,
+   "times": [
+    0.05664129200158641,
+    0.05844837496988475,
+    0.056788125017192215,
+    0.05794383300235495,
+    0.05795716599095613
+   ],
+   "costPerN": 71.54636983646469
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.09572350000962615,
+   "times": [
+    0.09685658401576802,
+    0.09673670894699171,
+    0.09572350000962615,
+    0.09505620802519843,
+    0.09509408299345523
+   ],
+   "costPerN": 71.54636983646469
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.022677165979985148,
+   "times": [
+    0.02283729094779119,
+    0.022569374996237457,
+    0.02278233302058652,
+    0.022677165979985148,
+    0.022601082979235798
+   ],
+   "costPerN": 71.54636983646469
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.8123082499951124,
+   "times": [
+    0.8123082499951124,
+    0.8089227080345154,
+    0.8085297910147347,
+    0.8249615839449689,
+    0.8123129999730736
+   ],
+   "costPerN": 71.51107535087066
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.134499334031716,
+   "times": [
+    0.13745874998858199,
+    0.134499334031716,
+    0.13326508295722306,
+    0.13507312501315027,
+    0.13369295903248712
+   ],
+   "costPerN": 71.51107535087066
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.3014713750453666,
+   "times": [
+    0.3001926249708049,
+    0.3025999170495197,
+    0.3002459169947542,
+    0.3014713750453666,
+    0.3027307919692248
+   ],
+   "costPerN": 71.51107535087066
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.051537749997805804,
+   "times": [
+    0.05147183302324265,
+    0.05192958400584757,
+    0.05164466699352488,
+    0.05133616703096777,
+    0.051537749997805804
+   ],
+   "costPerN": 71.51107535087066
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 2.3864017910091206,
+   "times": [
+    2.386362500023097,
+    2.4355366670060903,
+    2.3864017910091206,
+    2.3886298749712296,
+    2.38312070799293
+   ],
+   "costPerN": 71.50070638253793
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.4350112500251271,
+   "times": [
+    0.4350112500251271,
+    0.4311050419928506,
+    0.4453082079999149,
+    0.438328415970318,
+    0.4298430840135552
+   ],
+   "costPerN": 71.50070638253793
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.8461818749783561,
+   "times": [
+    0.844810749986209,
+    0.8459548749960959,
+    0.8487832919927314,
+    0.8464550829958171,
+    0.8461818749783561
+   ],
+   "costPerN": 71.50070638253793
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "spiral",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.1447358329896815,
+   "times": [
+    0.14496554096695036,
+    0.14670841698534787,
+    0.14374625001801178,
+    0.1447358329896815,
+    0.14220087497960776
+   ],
+   "costPerN": 71.50070638253793
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.22404400003142655,
+   "times": [
+    0.2238227089983411,
+    0.22404400003142655,
+    0.2275989999761805,
+    0.2230850409832783,
+    0.2253804579959251
+   ],
+   "costPerN": 53.262402100782865
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.0522379589965567,
+   "times": [
+    0.0522379589965567,
+    0.05368462495971471,
+    0.050853374996222556,
+    0.052685750008095056,
+    0.050916625012177974
+   ],
+   "costPerN": 53.262402100782865
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.0836927909986116,
+   "times": [
+    0.08435479196486995,
+    0.0836927909986116,
+    0.0834663340356201,
+    0.08477625000523403,
+    0.08325187501031905
+   ],
+   "costPerN": 53.262402100782865
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "fast",
+   "seconds": 0.02021220902679488,
+   "times": [
+    0.019805958028882742,
+    0.02021220902679488,
+    0.02021970902569592,
+    0.020600165997166187,
+    0.0198827909771353
+   ],
+   "costPerN": 53.262402100782865
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.7117100409814157,
+   "times": [
+    0.7109371249680407,
+    0.7191698339884169,
+    0.7155712500098161,
+    0.7117100409814157,
+    0.710283917025663
+   ],
+   "costPerN": 53.23272172253133
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.11734829097986221,
+   "times": [
+    0.11947354098083451,
+    0.11687529203481972,
+    0.11723899998469278,
+    0.11734829097986221,
+    0.1180541249923408
+   ],
+   "costPerN": 53.23272172253133
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.25797350000357255,
+   "times": [
+    0.257604792015627,
+    0.26108879200182855,
+    0.26232616702327505,
+    0.25587837502826005,
+    0.25797350000357255
+   ],
+   "costPerN": 53.23272172253133
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "balanced",
+   "seconds": 0.04236787499394268,
+   "times": [
+    0.04237799998372793,
+    0.04235362500185147,
+    0.04286183399381116,
+    0.04236787499394268,
+    0.042321791988797486
+   ],
+   "costPerN": 53.23272172253133
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 2.1604952089837752,
+   "times": [
+    2.1736333750304766,
+    2.1666015830123797,
+    2.153753374994267,
+    2.156110208015889,
+    2.1604952089837752
+   ],
+   "costPerN": 53.22749720413644
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.3989007910131477,
+   "times": [
+    0.40775187499821186,
+    0.42195583297871053,
+    0.3938464999664575,
+    0.3983190829749219,
+    0.3989007910131477
+   ],
+   "costPerN": 53.22749720413644
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.7550206669839099,
+   "times": [
+    0.7533305420074612,
+    0.7554566250182688,
+    0.7559358330327086,
+    0.7537835839902982,
+    0.7550206669839099
+   ],
+   "costPerN": 53.22749720413644
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "checkerboard",
+   "n": 10000,
+   "preset": "quality",
+   "seconds": 0.13393104198621586,
+   "times": [
+    0.13267670798813924,
+    0.13517433300148696,
+    0.13044491596519947,
+    0.13393104198621586,
+    0.13527195795904845
+   ],
+   "costPerN": 53.22749720413644
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 3.707904959039297,
+   "times": [
+    3.707904959039297,
+    3.687205499969423,
+    3.7306097500259057
+   ],
+   "costPerN": 1.5141125723803937
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.5836496250121854,
+   "times": [
+    0.5836496250121854,
+    0.5925737919751555,
+    0.5539355420041829
+   ],
+   "costPerN": 1.5141125723803937
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.9984482909785584,
+   "times": [
+    1.9984482909785584,
+    1.9988592080189846,
+    1.992646540980786
+   ],
+   "costPerN": 1.5141125723803937
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.2622473749797791,
+   "times": [
+    0.26356904197018594,
+    0.2622473749797791,
+    0.2605612499755807
+   ],
+   "costPerN": 1.5141125723803937
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 16.57215687498683,
+   "times": [
+    16.371541583968792,
+    16.62084029102698,
+    16.57215687498683
+   ],
+   "costPerN": 2788.8850706454564
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 2.311492042033933,
+   "times": [
+    2.311492042033933,
+    2.2754931249655783,
+    2.331127874960657
+   ],
+   "costPerN": 2788.8850706454564
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 4.471986832970288,
+   "times": [
+    4.471123875002377,
+    4.491217000002507,
+    4.471986832970288
+   ],
+   "costPerN": 2788.8850706454564
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.5496452079969458,
+   "times": [
+    0.5496452079969458,
+    0.5458472919999622,
+    0.551871957955882
+   ],
+   "costPerN": 2788.8850706454564
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "spiral",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 14.068550541996956,
+   "times": [
+    14.177104667003732,
+    14.068550541996956,
+    14.017735583998729
+   ],
+   "costPerN": 752.1958209283973
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "spiral",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 2.1058321250020526,
+   "times": [
+    2.1058321250020526,
+    2.152953749988228,
+    1.973564250045456
+   ],
+   "costPerN": 752.1958209283973
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "spiral",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 4.761681707983371,
+   "times": [
+    4.761681707983371,
+    4.779928333009593,
+    4.752416541974526
+   ],
+   "costPerN": 752.1958209283973
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "spiral",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.6025999579578638,
+   "times": [
+    0.5934379589743912,
+    0.6247075829887763,
+    0.6025999579578638
+   ],
+   "costPerN": 752.1958209283973
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "checkerboard",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 12.747160124999937,
+   "times": [
+    12.786600874969736,
+    12.747160124999937,
+    12.698925208998844
+   ],
+   "costPerN": 535.5817529785706
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "checkerboard",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.726788999978453,
+   "times": [
+    1.7025114159914665,
+    1.726788999978453,
+    1.8084115840028971
+   ],
+   "costPerN": 535.5817529785706
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "checkerboard",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 3.990859083016403,
+   "times": [
+    3.843642792024184,
+    3.990859083016403,
+    4.12773729104083
+   ],
+   "costPerN": 535.5817529785706
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "checkerboard",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.536569458025042,
+   "times": [
+    0.536569458025042,
+    0.5329374999855645,
+    0.536844749993179
+   ],
+   "costPerN": 535.5817529785706
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "fast",
+   "seconds": 1.5291209170245565,
+   "times": [
+    1.5819394590216689,
+    1.5291209170245565,
+    1.5032762079499662
+   ],
+   "costPerN": 1.5373235433832886
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "fast",
+   "seconds": 0.24393708305433393,
+   "times": [
+    0.2793817500350997,
+    0.24393708305433393,
+    0.23828954197233543
+   ],
+   "costPerN": 1.5373235433832886
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "fast",
+   "seconds": 0.826548749988433,
+   "times": [
+    0.8183723330148496,
+    0.826548749988433,
+    0.8879607500275597
+   ],
+   "costPerN": 1.5373235433832886
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "fast",
+   "seconds": 0.12597712501883507,
+   "times": [
+    0.1286852089688182,
+    0.12597712501883507,
+    0.12597383401589468
+   ],
+   "costPerN": 1.5373235433832886
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "quality",
+   "seconds": 9.076224624994211,
+   "times": [
+    9.028380333969835,
+    9.082233250024728,
+    9.076224624994211
+   ],
+   "costPerN": 1.5038516613271893
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "quality",
+   "seconds": 1.357925750024151,
+   "times": [
+    1.3629005420370959,
+    1.357925750024151,
+    1.3271199169685133
+   ],
+   "costPerN": 1.5038516613271893
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "quality",
+   "seconds": 4.600682917051017,
+   "times": [
+    4.631772249995265,
+    4.586325000040233,
+    4.600682917051017
+   ],
+   "costPerN": 1.5038516613271893
+  },
+  {
+   "runtime": "native",
+   "version": "shufflesnap 0.7.0",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "quality",
+   "seconds": 0.6237689579720609,
+   "times": [
+    0.6212174579850398,
+    0.6237689579720609,
+    0.6659712079563178
+   ],
+   "costPerN": 1.5038516613271893
+  }
+ ]
+}

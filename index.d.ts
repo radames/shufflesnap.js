@@ -64,6 +64,17 @@ export function buildSchedule(
 
 export function defaultOffsets(window: number): [number, number][];
 
+/** A window solver class (see src/lap.js); every solver returns an optimal assignment. */
+export interface WindowSolverClass {
+  new (maxCols: number): {
+    /** Optimal total for a k x m cost matrix, k <= m; the coordinates are optional hints. */
+    solve(
+      cost: Float64Array, k: number, m: number, rowToCol: Int32Array,
+      pointXY?: Float64Array, cellXY?: Float64Array,
+    ): number;
+  };
+}
+
 export interface AssignOptions {
   /** Target cells; default Grid.forCount(N). */
   grid?: Grid | null;
@@ -76,6 +87,8 @@ export interface AssignOptions {
   init?: 'random' | ArrayLike<number>;
   /** Seconds for the whole call; null = no limit. */
   timeBudget?: number | null;
+  /** Window solver class; default Hungarian. */
+  solver?: WindowSolverClass;
 }
 
 export interface AssignResult {
@@ -117,6 +130,7 @@ export function runSchedule(
     offsets?: [number, number][];
     timeBudget?: number | null;
     onPhase?: ((info: PhaseInfo) => void) | null;
+    solver?: WindowSolverClass;
   },
 ): { finished: boolean };
 
@@ -135,7 +149,7 @@ export function makeWindows(grid: Grid, sx: number, sy: number, w: number, ox: n
 export class Hungarian {
   constructor(maxCols: number);
   /** Optimal total of cost[r * m + rowToCol[r]] for a k x m matrix, k <= m. */
-  solve(cost: Float64Array, k: number, m: number, rowToCol: Int32Array): number;
+  solve(cost: Float64Array, k: number, m: number, rowToCol: Int32Array, pointXY?: Float64Array, cellXY?: Float64Array): number;
 }
 
 export function sfc32(seed: number): () => number;

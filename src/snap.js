@@ -6,8 +6,8 @@
 // distances. A window's new assignment is kept only if it lowers the cost, so the
 // total cost never increases.
 //
-// Ports upstream run_schedule / run_phase (_core.cpp) single-threaded, with the
-// plain Hungarian window solver.
+// Ports upstream run_schedule / run_phase (_core.cpp) single-threaded. The window
+// solver is the plain Hungarian method unless another is passed (see lap.js).
 
 import { Grid } from './grid.js';
 import { Hungarian } from './lap.js';
@@ -33,13 +33,13 @@ export function totalCost(P, grid, pos) {
 }
 
 // Scratch arrays for one window, allocated once per run (a window has at most w * w cells).
-function makeWorkspace(w) {
+function makeWorkspace(w, Solver) {
   const maxCells = w * w;
   return {
-    solver: new Hungarian(maxCells),
+    solver: new Solver(maxCells),
     cost: new Float64Array(maxCells * maxCells), // occupants x cells
-    cellX: new Float64Array(maxCells),
-    cellY: new Float64Array(maxCells),
+    pointXY: new Float64Array(2 * maxCells), // occupant coordinates, x0, y0, x1, y1, ...
+    cellXY: new Float64Array(2 * maxCells), // cell centers
     points: new Int32Array(maxCells), // occupants of the window
     curCol: new Int32Array(maxCells), // current cell (column) of each occupant
     newCol: new Int32Array(maxCells), // optimal cell of each occupant
@@ -60,7 +60,7 @@ function makeWorkspace(w) {
 function runPhase(state, windows, lastSolved, phaseId, deadline) {
   const { P, grid, occ, pos, stamp, ws } = state;
   const { cx, cy } = grid;
-  const { solver, cost, cellX, cellY, points, curCol, newCol, oldOcc, newOcc } = ws;
+  const { solver, cost, pointXY, cellXY, points, curCol, newCol, oldOcc, newOcc } = ws;
   const { start, cells } = windows;
   let solved = 0, improved = 0, moved = 0;
 
@@ -91,22 +91,23 @@ function runPhase(state, windows, lastSolved, phaseId, deadline) {
 
     // Cost matrix: squared distance from each occupant to each cell.
     for (let c = 0; c < m; c++) {
-      cellX[c] = cx[cells[first + c]];
-      cellY[c] = cy[cells[first + c]];
+      cellXY[2 * c] = cx[cells[first + c]];
+      cellXY[2 * c + 1] = cy[cells[first + c]];
     }
     for (let r = 0; r < k; r++) {
-      const px = P[2 * points[r]];
-      const py = P[2 * points[r] + 1];
+      const px = (pointXY[2 * r] = P[2 * points[r]]);
+      const py = (pointXY[2 * r + 1] = P[2 * points[r] + 1]);
       const row = r * m;
       for (let c = 0; c < m; c++) {
-        const dx = px - cellX[c];
-        const dy = py - cellY[c];
+        const dx = px - cellXY[2 * c];
+        const dy = py - cellXY[2 * c + 1];
         cost[row + c] = dx * dx + dy * dy;
       }
     }
     let current = 0;
     for (let r = 0; r < k; r++) current += cost[r * m + curCol[r]];
-    const best = solver.solve(cost, k, m, newCol);
+    // The coordinates are for solvers that use the window's geometry; Hungarian ignores them.
+    const best = solver.solve(cost, k, m, newCol, pointXY, cellXY);
     solved++;
     lastSolved[win] = phaseId;
 
@@ -136,7 +137,8 @@ function runPhase(state, windows, lastSolved, phaseId, deadline) {
  *
  * Options: window (side, 1..32), offsets (the tilings of one round, default
  * defaultOffsets(window)), timeBudget (seconds; the best assignment so far is kept when it
- * runs out), onPhase (called after every phase with its counts, e.g. to trace the cost).
+ * runs out), onPhase (called after every phase with its counts, e.g. to trace the cost),
+ * solver (window solver class, default Hungarian; see lap.js for the interface).
  *
  * @returns {{finished: boolean}} finished is false if the time budget ran out first
  */
@@ -145,6 +147,7 @@ export function runSchedule(P, grid, pos, stages, {
   offsets = defaultOffsets(window),
   timeBudget = null,
   onPhase = null,
+  solver = Hungarian,
 } = {}) {
   const t0 = performance.now();
   const N = pos.length;
@@ -171,7 +174,7 @@ export function runSchedule(P, grid, pos, stages, {
   }
 
   const deadline = timeBudget == null ? Infinity : t0 + timeBudget * 1000;
-  const state = { P, grid, occ, pos, stamp: new Int32Array(M).fill(-1), ws: makeWorkspace(window) };
+  const state = { P, grid, occ, pos, stamp: new Int32Array(M).fill(-1), ws: makeWorkspace(window, solver) };
   let phaseId = 0;
 
   for (let s = 0; s < stages.length; s++) {
@@ -208,6 +211,8 @@ export function runSchedule(P, grid, pos, stages, {
  *   init        "random" (default) or an explicit start: one distinct cell id per point
  *   timeBudget  seconds for the whole call; when it runs out the best assignment so far
  *               is returned with finished = false
+ *   solver      window solver class (default Hungarian); every solver gives an optimal
+ *               window, so this changes the speed, not the quality
  */
 export function assign(points, {
   grid = null,
@@ -217,6 +222,7 @@ export function assign(points, {
   seed = 0,
   init = 'random',
   timeBudget = null,
+  solver = Hungarian,
 } = {}) {
   const t0 = performance.now();
   if (!(preset in PRESETS)) throw new Error(`preset must be one of ${Object.keys(PRESETS).join(', ')}`);
@@ -242,7 +248,7 @@ export function assign(points, {
     window, schedule: 'geometric', ratio: PRESETS[preset].ratio,
   });
   const remaining = timeBudget == null ? null : Math.max(0, timeBudget - (performance.now() - t0) / 1000);
-  const { finished } = runSchedule(P, grid, pos, stages, { window, timeBudget: remaining });
+  const { finished } = runSchedule(P, grid, pos, stages, { window, timeBudget: remaining, solver });
 
   const cost = totalCost(P, grid, pos);
   const xy = new Int32Array(2 * N);

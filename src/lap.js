@@ -12,6 +12,11 @@
 // so the results are bit-identical.
 //
 // All work arrays are allocated once and reused for every window.
+//
+// Solver interface (also used by the solvers in bench/solvers/): `new Solver(maxCols)`,
+// then `solve(cost, k, m, rowToCol, pointXY, cellXY)`. The last two are the window's
+// occupant and cell coordinates (x0, y0, x1, y1, ...); solvers that do not need the
+// geometry, like this one, ignore them.
 
 export class Hungarian {
   /** @param {number} maxCols  largest m that will be solved (window * window) */
