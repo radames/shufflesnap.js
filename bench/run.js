@@ -5,6 +5,11 @@
 //   bun bench/run.js ...          deno run -A bench/run.js ...
 //   node bench/run.js --report    only rewrite BENCHMARKS.md from bench/results.json
 //
+// --variant times one of the variants in bench/ instead of the core (default js):
+//   --variant workers --threads 1,2,4,8,10   phases split across threads (bench/workers/)
+//   --variant wasm | wasmSimd                phase loop and solver in WASM (bench/wasm/)
+// The variants have the hungarian and geometric solvers only.
+//
 // Each row is one whole assign() call (normalization and random start included, as in
 // the Python baseline): the median of --runs after one warmup, and the cost per point.
 // Rows are merged into bench/results.json (same key = replaced), together with the
@@ -19,6 +24,8 @@ import { DATASETS, SIZES, loadPoints } from './data.js';
 import { writeReport } from './report.js';
 import { Geometric } from './solvers/geometric.js';
 import { HungarianGreedy } from './solvers/hungarian_greedy.js';
+import { loadWasm, assignWasm } from './wasm/snap_wasm.js';
+import { SOLVERS as WORKER_SOLVERS, assignWorkers } from './workers/parallel.js';
 
 export const SOLVERS = { hungarian: Hungarian, hungarianGreedy: HungarianGreedy, geometric: Geometric };
 const RESULTS = new URL('./results.json', import.meta.url);
@@ -32,18 +39,31 @@ function option(name, all, parse = String) {
   const i = process.argv.indexOf(`--${name}`);
   return i < 0 ? all : process.argv[i + 1].split(',').map(parse);
 }
+const [variant] = option('variant', ['js']);
 const datasets = option('dataset', Object.keys(DATASETS));
 const sizes = option('n', SIZES, Number);
 const presets = option('preset', ['fast', 'balanced', 'quality']);
-const solvers = option('solver', Object.keys(SOLVERS));
+const solvers = option('solver', variant === 'js' ? Object.keys(SOLVERS) : ['hungarian', 'geometric']);
+const threadCounts = option('threads', [1], Number);
 const [runs] = option('runs', [5], Number);
+
+// One whole assign() call of the chosen variant (async, as the workers variant is).
+const wasm = variant.startsWith('wasm') ? await loadWasm({ simd: variant === 'wasmSimd' }) : null;
+const ASSIGN = {
+  js: (P, preset, solver) => assign(P, { preset, solver: SOLVERS[solver] }),
+  workers: (P, preset, solver, threads) => assignWorkers(P, { preset, solver: WORKER_SOLVERS[solver], threads }),
+  wasm: (P, preset, solver) => assignWasm(wasm, P, { preset, solver }),
+  wasmSimd: (P, preset, solver) => assignWasm(wasm, P, { preset, solver }),
+};
+if (!(variant in ASSIGN)) throw new Error(`--variant must be one of ${Object.keys(ASSIGN).join(', ')}`);
 
 const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
   const h = s.length >> 1;
   return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
 };
-const key = (r) => [r.runtime, r.solver, r.threads, r.dataset, r.n, r.preset].join('|');
+// Rows from before the variants existed have no variant field: they are the core ("js").
+const key = (r) => [r.runtime, r.variant ?? 'js', r.solver, r.threads, r.dataset, r.n, r.preset].join('|');
 const read = (url) => (existsSync(url) ? JSON.parse(readFileSync(url, 'utf8')) : null);
 
 const results = read(RESULTS) ?? { rows: [] };
@@ -57,24 +77,27 @@ if (!process.argv.includes('--report')) {
       const P = loadPoints(dataset, n);
       for (const preset of presets) {
         for (const solver of solvers) {
-          const run = () => assign(P, { preset, solver: SOLVERS[solver] });
-          run(); // warmup: JIT and caches
-          const times = [];
-          let result;
-          for (let i = 0; i < runs; i++) {
-            const t0 = performance.now();
-            result = run();
-            times.push((performance.now() - t0) / 1000);
+          for (const threads of variant === 'workers' ? threadCounts : [1]) {
+            const run = () => ASSIGN[variant](P, preset, solver, threads);
+            await run(); // warmup: JIT and caches
+            const times = [];
+            let result;
+            for (let i = 0; i < runs; i++) {
+              const t0 = performance.now();
+              result = await run();
+              times.push((performance.now() - t0) / 1000);
+            }
+            const row = {
+              runtime, version: `${runtime} ${version}`, variant, solver, threads, dataset, n, preset,
+              seconds: median(times), times, costPerN: result.meanSqDisplacement,
+            };
+            merge(row);
+            console.log(`${runtime} ${variant.padEnd(8)} ${dataset.padEnd(16)} ${String(n).padStart(7)} `
+              + `${preset.padEnd(9)} ${solver.padEnd(16)} ${String(threads).padStart(2)} `
+              + `${row.seconds.toFixed(3).padStart(8)} s  cost/N ${row.costPerN.toFixed(4)}`);
+            results.machine = `${os.cpus()[0].model}, ${os.cpus().length} cores`;
+            writeFileSync(RESULTS, JSON.stringify(results, null, 1) + '\n'); // keep partial runs
           }
-          const row = {
-            runtime, version: `${runtime} ${version}`, solver, threads: 1, dataset, n, preset,
-            seconds: median(times), times, costPerN: result.meanSqDisplacement,
-          };
-          merge(row);
-          console.log(`${runtime} ${dataset.padEnd(16)} ${String(n).padStart(7)} ${preset.padEnd(9)} `
-            + `${solver.padEnd(16)} ${row.seconds.toFixed(3).padStart(8)} s  cost/N ${row.costPerN.toFixed(4)}`);
-          results.machine = `${os.cpus()[0].model}, ${os.cpus().length} cores`;
-          writeFileSync(RESULTS, JSON.stringify(results, null, 1) + '\n'); // keep partial runs
         }
       }
     }

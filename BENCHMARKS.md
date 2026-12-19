@@ -19,6 +19,9 @@ Reproduce:
 node bench/data.js
 uv run --no-project --with shufflesnap==0.7.0 --with scipy python bench/python_baseline.py
 node bench/run.js; bun bench/run.js; deno run -A bench/run.js
+# variants (last section), e.g.
+node bench/run.js --variant workers --threads 1,2,4,8,10 --dataset uniform,gaussianMixture --n 100000 --preset balanced --runs 3
+node bench/run.js --variant wasm ...; node bench/run.js --variant wasmSimd ...
 ```
 
 ## Time
@@ -233,3 +236,71 @@ Every JS solver and runtime must reach the same cost (each window solve is exact
 | geometric | `bench/solvers/geometric.js` | 221 |
 
 `hungarianGreedy` reuses the arrays of `Hungarian` but repeats its augmenting loop.
+
+## Parallel and compiled variants
+
+Two variants of the same algorithm, kept in `bench/` (not exported by the library). Both are tested to
+return exactly the cells of single-threaded `runSchedule` from the same start, so only time differs.
+
+- **workers** (`bench/workers/`): the windows of one phase are disjoint, so a team of threads solves them
+  over `SharedArrayBuffer` (claiming chunks of 8 windows from an `Atomics` counter) and meets at an
+  `Atomics` barrier at the end of the phase. "threads" counts the calling thread, which works too, as
+  upstream does; threads are started once per call and included in the time.
+- **wasm** (`bench/wasm/`): the loop over one phase's windows and both window solvers, ported line by
+  line to Rust (`no_std`, raw exports), `wasm32-unknown-unknown`, `wasm-opt -O3`; the schedule loop
+  stays in JS. "wasm + simd128" is the same source built with `-C target-feature=+simd128`.
+
+In brackets: speedup over single-threaded JS with the same solver in the same runtime.
+
+### Workers: speedup by thread count
+
+| runtime | N, preset | dataset | solver | JS 1 thread | 1 thread | 2 threads | 4 threads | 8 threads | 10 threads | native 10 threads | most threads / native |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| node | 100,000 balanced | gaussianMixture | hungarian | 26.02 s | 25.99 s (1.00x) | 13.35 s (1.95x) | 6.98 s (3.73x) | 3.62 s (7.18x) | 3.47 s (7.50x) | 2.31 s | 1.50x |
+| node | 100,000 balanced | gaussianMixture | geometric | 7.33 s | 7.72 s (0.95x) | 3.99 s (1.84x) | 2.04 s (3.58x) | 1.22 s (6.03x) | 1.07 s (6.83x) | 550 ms | 1.95x |
+| node | 100,000 balanced | uniform | hungarian | 7.03 s | 6.65 s (1.06x) | 3.45 s (2.04x) | 1.81 s (3.89x) | 987 ms (7.13x) | 952 ms (7.39x) | 584 ms | 1.63x |
+| node | 100,000 balanced | uniform | geometric | 4.00 s | 3.93 s (1.02x) | 2.06 s (1.94x) | 1.10 s (3.64x) | 629 ms (6.36x) | 620 ms (6.45x) | 262 ms | 2.36x |
+| bun | 100,000 balanced | gaussianMixture | hungarian | 19.88 s | – | – | 5.39 s (3.69x) | – | 2.66 s (7.47x) | 2.31 s | 1.15x |
+| bun | 100,000 balanced | gaussianMixture | geometric | 5.70 s | – | – | 1.54 s (3.69x) | – | 966 ms (5.89x) | 550 ms | 1.76x |
+| bun | 100,000 balanced | uniform | hungarian | 5.06 s | – | – | 1.41 s (3.59x) | – | 830 ms (6.10x) | 584 ms | 1.42x |
+| bun | 100,000 balanced | uniform | geometric | 2.96 s | – | – | 846 ms (3.50x) | – | 568 ms (5.21x) | 262 ms | 2.17x |
+| deno | 100,000 balanced | gaussianMixture | hungarian | 24.13 s | – | – | 6.69 s (3.61x) | – | 3.38 s (7.13x) | 2.31 s | 1.46x |
+| deno | 100,000 balanced | gaussianMixture | geometric | 7.42 s | – | – | 1.98 s (3.75x) | – | 1.03 s (7.18x) | 550 ms | 1.88x |
+| deno | 100,000 balanced | uniform | hungarian | 6.20 s | – | – | 1.70 s (3.64x) | – | 1.01 s (6.13x) | 584 ms | 1.73x |
+| deno | 100,000 balanced | uniform | geometric | 3.75 s | – | – | 1.06 s (3.53x) | – | 632 ms (5.93x) | 262 ms | 2.41x |
+
+"most threads / native" is the time with the most threads measured over upstream C++ on all cores.
+
+### WASM against JS, single thread
+
+| runtime | N, preset | dataset | solver | JS | wasm | wasm + simd128 | native 1 thread | best wasm / native |
+|---|---|---|---|---|---|---|---|---|
+| node | 100,000 balanced | gaussianMixture | hungarian | 26.02 s | 17.70 s (1.47x) | 17.61 s (1.48x) | 16.57 s | 1.06x |
+| node | 100,000 balanced | gaussianMixture | geometric | 7.33 s | 5.41 s (1.35x) | 5.28 s (1.39x) | 4.47 s | 1.18x |
+| node | 100,000 balanced | uniform | hungarian | 7.03 s | 4.61 s (1.53x) | 4.58 s (1.54x) | 3.71 s | 1.23x |
+| node | 100,000 balanced | uniform | geometric | 4.00 s | 2.59 s (1.55x) | 2.47 s (1.62x) | 2.00 s | 1.24x |
+| bun | 100,000 balanced | gaussianMixture | hungarian | 19.88 s | 16.84 s (1.18x) | 16.72 s (1.19x) | 16.57 s | 1.01x |
+| bun | 100,000 balanced | gaussianMixture | geometric | 5.70 s | 5.60 s (1.02x) | 5.77 s (0.99x) | 4.47 s | 1.25x |
+| bun | 100,000 balanced | uniform | hungarian | 5.06 s | 4.57 s (1.11x) | 4.41 s (1.15x) | 3.71 s | 1.19x |
+| bun | 100,000 balanced | uniform | geometric | 2.96 s | 2.82 s (1.05x) | 2.60 s (1.14x) | 2.00 s | 1.30x |
+| deno | 100,000 balanced | gaussianMixture | hungarian | 24.13 s | 21.60 s (1.12x) | 21.08 s (1.14x) | 16.57 s | 1.27x |
+| deno | 100,000 balanced | gaussianMixture | geometric | 7.42 s | 5.90 s (1.26x) | 6.31 s (1.18x) | 4.47 s | 1.32x |
+| deno | 100,000 balanced | uniform | hungarian | 6.20 s | 5.61 s (1.10x) | 5.33 s (1.16x) | 3.71 s | 1.44x |
+| deno | 100,000 balanced | uniform | geometric | 3.75 s | 2.99 s (1.26x) | 3.27 s (1.15x) | 2.00 s | 1.49x |
+
+### What the shipping rule implies
+
+A variant ships as an opt-in import only if it is at least 2x faster than the default at 100,000 points.
+The default is single-threaded JS with the `geometric` solver (the pick of the default rule above), so each
+variant is compared with its own `geometric` rows, per runtime and dataset; it passes if the slowest of
+those speedups is at least 2x.
+
+- workers, 1 thread: 0.95x (node, gaussianMixture) to 1.02x (node, uniform) over the default: **does not pass**.
+- workers, 2 threads: 1.84x (node, gaussianMixture) to 1.94x (node, uniform) over the default: **does not pass**.
+- workers, 4 threads: 3.50x (bun, uniform) to 3.75x (deno, gaussianMixture) over the default: **passes**.
+- workers, 8 threads: 6.03x (node, gaussianMixture) to 6.36x (node, uniform) over the default: **passes**.
+- workers, 10 threads: 5.21x (bun, uniform) to 7.18x (deno, gaussianMixture) over the default: **passes**.
+- wasm: 1.02x (bun, gaussianMixture) to 1.55x (node, uniform) over the default: **does not pass**.
+- wasm + simd128: 0.99x (bun, gaussianMixture) to 1.62x (node, uniform) over the default: **does not pass**.
+
+So workers, 4 threads; workers, 8 threads; workers, 10 threads would qualify as an opt-in import, and workers, 1 thread; workers, 2 threads; wasm; wasm + simd128 would stay in `bench/`. (Workers only help with threads to spare, so an opt-in import would take the thread count as an option.) The public exports are unchanged for now: shipping is a separate decision.

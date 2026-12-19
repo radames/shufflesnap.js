@@ -1,0 +1,18 @@
+[package]
+name = "shufflesnap-wasm"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "WASM variant of the shufflesnap.js phase loop and window solvers (benchmark only)"
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+panic = "abort"

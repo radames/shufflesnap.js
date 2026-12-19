@@ -2425,6 +2425,1026 @@
    "costPerN": 2788.8481148332257
   },
   {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 6.652420667,
+   "times": [
+    6.676731542,
+    6.652420667,
+    6.609402125000001
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 2,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 3.454007375000001,
+   "times": [
+    3.454007375000001,
+    3.464010957999999,
+    3.4414069999999994
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 4,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.8073299170000028,
+   "times": [
+    1.8073299170000028,
+    1.805865583000006,
+    1.812768458999999
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 8,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.9869825830000045,
+   "times": [
+    0.9864316249999975,
+    0.9894250000000029,
+    0.9869825830000045
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.9521980420000036,
+   "times": [
+    0.9528367920000019,
+    0.9439826250000042,
+    0.9521980420000036
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 3.931032791999998,
+   "times": [
+    3.931032791999998,
+    3.944324917000005,
+    3.9247087080000056
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 2,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 2.0606477079999896,
+   "times": [
+    2.0860864589999983,
+    2.0586279170000052,
+    2.0606477079999896
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 4,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.099775250000006,
+   "times": [
+    1.099775250000006,
+    1.0991807919999992,
+    1.1032740840000042
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 8,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.6290297500000015,
+   "times": [
+    0.6337085420000076,
+    0.6282578750000103,
+    0.6290297500000015
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.6201758330000011,
+   "times": [
+    0.6100964160000003,
+    0.6238591669999878,
+    0.6201758330000011
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 25.98869962500001,
+   "times": [
+    25.82480262500001,
+    26.163341791000015,
+    25.98869962500001
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 2,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 13.353277083999972,
+   "times": [
+    13.363468082999985,
+    13.353277083999972,
+    13.33178224999999
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 4,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 6.9812835000000195,
+   "times": [
+    6.914225084000005,
+    7.007592499999999,
+    6.9812835000000195
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 8,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 3.62233391700004,
+   "times": [
+    3.6002917080000043,
+    3.62233391700004,
+    3.7420129580000068
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 3.4695797090000124,
+   "times": [
+    3.342756416999968,
+    4.064583832999983,
+    3.4695797090000124
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 7.715161290999967,
+   "times": [
+    8.316608041999977,
+    7.715161290999967,
+    7.593
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 2,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 3.991646083999949,
+   "times": [
+    3.8486405420000085,
+    4.239075417000044,
+    3.991646083999949
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 4,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 2.044941583000007,
+   "times": [
+    2.0424567919999825,
+    2.048727916999953,
+    2.044941583000007
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 8,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.2156689159999952,
+   "times": [
+    1.103628000000026,
+    1.2447407080000266,
+    1.2156689159999952
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.0734852079999981,
+   "times": [
+    1.0734852079999981,
+    1.033649040999997,
+    1.1058200419999775
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "wasm",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 4.6090702079999994,
+   "times": [
+    4.574166042000001,
+    4.6090702079999994,
+    4.609163833
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "wasm",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 2.587265707999999,
+   "times": [
+    2.5777805420000006,
+    2.587265707999999,
+    2.601938000000002
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "wasm",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 17.696055209000004,
+   "times": [
+    17.726952000000004,
+    17.696055209000004,
+    17.662609792
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "wasm",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 5.4129677919999954,
+   "times": [
+    5.4129677919999954,
+    5.4829065829999895,
+    5.406475124999997
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "wasmSimd",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 4.577611333000003,
+   "times": [
+    4.608971874999999,
+    4.541234667,
+    4.577611333000003
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "wasmSimd",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 2.4706126659999974,
+   "times": [
+    2.5316715000000003,
+    2.4706126659999974,
+    2.452842834000003
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "wasmSimd",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 17.614180833,
+   "times": [
+    17.998392125,
+    17.614180833,
+    17.39212295799999
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "node",
+   "version": "node 24.20.0",
+   "variant": "wasmSimd",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 5.28265737500001,
+   "times": [
+    5.171109292000009,
+    5.28265737500001,
+    5.4368174169999985
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "wasm",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 4.574772709,
+   "times": [
+    4.56799675,
+    4.652276417000001,
+    4.574772709
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "wasm",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 2.8235637910000007,
+   "times": [
+    2.8235637910000007,
+    2.9337798750000004,
+    2.7821500000000015
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "wasm",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 16.843709624999995,
+   "times": [
+    17.261290915999997,
+    16.843709624999995,
+    16.671698625000005
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "wasm",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 5.596951749999993,
+   "times": [
+    5.596951749999993,
+    5.567470457999996,
+    5.607198999999993
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "wasmSimd",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 4.410259,
+   "times": [
+    4.410259,
+    4.426054582999999,
+    4.407018959000001
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "wasmSimd",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 2.600766208000001,
+   "times": [
+    2.600766208000001,
+    2.596936540999999,
+    2.601224374999998
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "wasmSimd",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 16.718369833999997,
+   "times": [
+    16.763249166,
+    16.712482166999994,
+    16.718369833999997
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "wasmSimd",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 5.766160459000006,
+   "times": [
+    5.777648916999999,
+    5.758235500000009,
+    5.766160459000006
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "wasm",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 5.612203208,
+   "times": [
+    5.612203208,
+    5.723212416,
+    5.570062999999998
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "wasm",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 2.986801416999999,
+   "times": [
+    2.896182958000001,
+    2.986801416999999,
+    3.06408425
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "wasm",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 21.600179208,
+   "times": [
+    21.59679741700001,
+    21.828692125,
+    21.600179208
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "wasm",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 5.897953999999998,
+   "times": [
+    5.8603997920000115,
+    5.897953999999998,
+    6.091545291999995
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "wasmSimd",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 5.325763958,
+   "times": [
+    5.280349833,
+    5.325763958,
+    5.390915332999999
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "wasmSimd",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 3.2710532079999974,
+   "times": [
+    4.650219582999998,
+    2.9884035000000004,
+    3.2710532079999974
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "wasmSimd",
+   "solver": "hungarian",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 21.076923083999993,
+   "times": [
+    21.815750792000006,
+    21.076923083999993,
+    20.912347042000007
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "wasmSimd",
+   "solver": "geometric",
+   "threads": 1,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 6.311529791999987,
+   "times": [
+    6.353727290999989,
+    6.311529791999987,
+    6.251862167000014
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 4,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.4091943329999999,
+   "times": [
+    1.4091943329999999,
+    1.3837356249999997,
+    1.4348279579999998
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.8298146670000005,
+   "times": [
+    0.7877129170000008,
+    0.8298146670000005,
+    0.859660833
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 4,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.8463520000000008,
+   "times": [
+    0.8504198750000014,
+    0.8441818749999984,
+    0.8463520000000008
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.5679704579999998,
+   "times": [
+    0.5447652500000004,
+    0.5679704579999998,
+    0.5786591250000002
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 4,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 5.392595000000001,
+   "times": [
+    5.382355167000002,
+    5.392595000000001,
+    5.669407625
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 2.660053374999996,
+   "times": [
+    3.0423680000000024,
+    2.660053374999996,
+    2.6511857500000042
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 4,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.5433644580000037,
+   "times": [
+    1.5706177920000046,
+    1.5433644580000037,
+    1.5397273340000028
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "bun",
+   "version": "bun 1.3.14",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.9661812920000011,
+   "times": [
+    1.0282209579999981,
+    0.9311506670000017,
+    0.9661812920000011
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 4,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.699819875,
+   "times": [
+    1.699819875,
+    1.7195593749999998,
+    1.6963951670000006
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.010031332999999,
+   "times": [
+    1.0093382499999999,
+    1.010031332999999,
+    1.0202048749999995
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 4,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.061226625000001,
+   "times": [
+    1.0693118339999983,
+    1.0553676250000008,
+    1.061226625000001
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "uniform",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 0.6321659580000014,
+   "times": [
+    0.6190632500000011,
+    0.6321659580000014,
+    0.7322119999999995
+   ],
+   "costPerN": 1.510937158646674
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 4,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 6.691700499999999,
+   "times": [
+    6.711265999999999,
+    6.691700499999999,
+    6.532833458000001
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "workers",
+   "solver": "hungarian",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 3.384775125,
+   "times": [
+    3.384775125,
+    3.3169316670000044,
+    3.7306511670000035
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 4,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.9755350000000036,
+   "times": [
+    1.9311100829999996,
+    1.9755350000000036,
+    2.026118250000007
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
+   "runtime": "deno",
+   "version": "deno 2.9.9",
+   "variant": "workers",
+   "solver": "geometric",
+   "threads": 10,
+   "dataset": "gaussianMixture",
+   "n": 100000,
+   "preset": "balanced",
+   "seconds": 1.0337476250000035,
+   "times": [
+    1.0337476250000035,
+    1.0852023749999935,
+    1.0325874580000092
+   ],
+   "costPerN": 2788.8481148332257
+  },
+  {
    "runtime": "native",
    "version": "shufflesnap 0.7.0",
    "solver": "hungarian",

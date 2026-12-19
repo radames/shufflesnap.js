@@ -32,8 +32,8 @@ export function totalCost(P, grid, pos) {
   return sum;
 }
 
-// Scratch arrays for one window, allocated once per run (a window has at most w * w cells).
-function makeWorkspace(w, Solver) {
+// Scratch arrays for one window, allocated once per run and thread (a window has at most w * w cells).
+export function makeWorkspace(w, Solver) {
   const maxCells = w * w;
   return {
     solver: new Solver(maxCells),
@@ -49,25 +49,29 @@ function makeWorkspace(w, Solver) {
 }
 
 /**
- * Solve every window of one tiling. Windows are disjoint, so their order does not matter.
+ * Solve windows `from` .. `to - 1` of one tiling. The windows of a tiling are disjoint,
+ * so their order does not matter, and disjoint ranges of the same tiling may be solved
+ * at the same time by different threads (see bench/workers/) with identical results.
+ *
+ * `state` holds the points P, the cell centers cx, cy, the assignment occ / pos, the
+ * change stamps and the window workspace ws (from makeWorkspace).
  *
  * Skip-clean: `stamp[cell]` is the last phase in which the cell changed occupant and
  * `lastSolved[win]` the last phase in which the window was solved. A window whose
  * cells have not changed since it was solved is still optimal and is skipped.
  *
- * Returns counts for the phase; `timedOut` is set if the deadline passed mid-phase.
+ * Returns counts for the range; `timedOut` is set if the deadline passed mid-range.
  */
-function runPhase(state, windows, lastSolved, phaseId, deadline) {
-  const { P, grid, occ, pos, stamp, ws } = state;
-  const { cx, cy } = grid;
+export function solveWindows(state, windows, lastSolved, phaseId, from, to, deadline = Infinity) {
+  const { P, cx, cy, occ, pos, stamp, ws } = state;
   const { solver, cost, pointXY, cellXY, points, curCol, newCol, oldOcc, newOcc } = ws;
   const { start, cells } = windows;
   let solved = 0, improved = 0, moved = 0;
 
-  for (let win = 0; win < windows.count; win++) {
+  for (let win = from; win < to; win++) {
     // Checking the clock costs time too, so look only every 16 windows.
     if (deadline !== Infinity && (win & 15) === 15 && performance.now() >= deadline) {
-      return { windows: windows.count, solved, improved, moved, timedOut: true };
+      return { solved, improved, moved, timedOut: true };
     }
     const first = start[win];
     const m = start[win + 1] - first;
@@ -128,7 +132,35 @@ function runPhase(state, windows, lastSolved, phaseId, deadline) {
       improved++;
     }
   }
-  return { windows: windows.count, solved, improved, moved, timedOut: false };
+  return { solved, improved, moved, timedOut: false };
+}
+
+/**
+ * Check the arguments of runSchedule (also used by the variants in bench/) and return
+ * occ, the inverse of pos: the point in each cell, or -1.
+ */
+export function checkStart(P, grid, pos, stages, window, timeBudget) {
+  const N = pos.length;
+  const M = grid.nCells;
+  if (P.length !== 2 * N) throw new Error('need one cell per point');
+  if (!(window >= 1 && window <= 32)) throw new Error('window must be in [1, 32]');
+  if (timeBudget != null && !(timeBudget >= 0)) {
+    throw new Error('timeBudget must be null or a non-negative number of seconds');
+  }
+  for (const s of stages) {
+    if (!(s.sx >= 1 && s.sy >= 1)) throw new Error('strides must be at least 1');
+    if (s.rounds === Infinity && !s.untilStable && timeBudget == null) {
+      throw new Error('a stage with unlimited rounds needs untilStable or a time budget');
+    }
+  }
+  const occ = new Int32Array(M).fill(-1);
+  for (let i = 0; i < N; i++) {
+    const c = pos[i];
+    if (!(c >= 0 && c < M)) throw new Error('cell index out of range');
+    if (occ[c] >= 0) throw new Error('two points share a cell');
+    occ[c] = i;
+  }
+  return occ;
 }
 
 /**
@@ -150,31 +182,10 @@ export function runSchedule(P, grid, pos, stages, {
   solver = Hungarian,
 } = {}) {
   const t0 = performance.now();
-  const N = pos.length;
-  const M = grid.nCells;
-  if (P.length !== 2 * N) throw new Error('need one cell per point');
-  if (!(window >= 1 && window <= 32)) throw new Error('window must be in [1, 32]');
-  if (timeBudget != null && !(timeBudget >= 0)) {
-    throw new Error('timeBudget must be null or a non-negative number of seconds');
-  }
-  for (const s of stages) {
-    if (!(s.sx >= 1 && s.sy >= 1)) throw new Error('strides must be at least 1');
-    if (s.rounds === Infinity && !s.untilStable && timeBudget == null) {
-      throw new Error('a stage with unlimited rounds needs untilStable or a time budget');
-    }
-  }
-
-  // occ is the inverse of pos: the point in each cell, or -1.
-  const occ = new Int32Array(M).fill(-1);
-  for (let i = 0; i < N; i++) {
-    const c = pos[i];
-    if (!(c >= 0 && c < M)) throw new Error('cell index out of range');
-    if (occ[c] >= 0) throw new Error('two points share a cell');
-    occ[c] = i;
-  }
-
+  const occ = checkStart(P, grid, pos, stages, window, timeBudget);
   const deadline = timeBudget == null ? Infinity : t0 + timeBudget * 1000;
-  const state = { P, grid, occ, pos, stamp: new Int32Array(M).fill(-1), ws: makeWorkspace(window, solver) };
+  const stamp = new Int32Array(grid.nCells).fill(-1);
+  const state = { P, cx: grid.cx, cy: grid.cy, occ, pos, stamp, ws: makeWorkspace(window, solver) };
   let phaseId = 0;
 
   for (let s = 0; s < stages.length; s++) {
@@ -187,9 +198,10 @@ export function runSchedule(P, grid, pos, stages, {
       let roundMoves = 0;
       for (let k = 0; k < tilings.length; k++) {
         if (performance.now() >= deadline) return { finished: false };
-        const stats = runPhase(state, tilings[k], lastSolved[k], phaseId++, deadline);
+        const windows = tilings[k];
+        const stats = solveWindows(state, windows, lastSolved[k], phaseId++, 0, windows.count, deadline);
         roundMoves += stats.moved;
-        if (onPhase) onPhase({ stage: s, round, phase: k, sx, sy, ...stats });
+        if (onPhase) onPhase({ stage: s, round, phase: k, sx, sy, windows: windows.count, ...stats });
         if (stats.timedOut) return { finished: false };
       }
       if (untilStable && roundMoves === 0) break;
@@ -214,7 +226,20 @@ export function runSchedule(P, grid, pos, stages, {
  *   solver      window solver class (default Hungarian); every solver gives an optimal
  *               window, so this changes the speed, not the quality
  */
-export function assign(points, {
+export function assign(points, options = {}) {
+  const job = prepareAssign(points, options);
+  const { finished } = runSchedule(job.P, job.grid, job.pos, job.stages, {
+    window: job.window, timeBudget: job.timeBudget, solver: options.solver ?? Hungarian,
+  });
+  return assignResult(job, finished);
+}
+
+/**
+ * Everything assign() does before the schedule runs: check the options, normalize the
+ * points, pick the start and build the stages. `timeBudget` is what is left of it.
+ * Split out so that the variants in bench/ can run their own schedule in between.
+ */
+export function prepareAssign(points, {
   grid = null,
   preset = 'balanced',
   window = null,
@@ -222,7 +247,6 @@ export function assign(points, {
   seed = 0,
   init = 'random',
   timeBudget = null,
-  solver = Hungarian,
 } = {}) {
   const t0 = performance.now();
   if (!(preset in PRESETS)) throw new Error(`preset must be one of ${Object.keys(PRESETS).join(', ')}`);
@@ -248,8 +272,12 @@ export function assign(points, {
     window, schedule: 'geometric', ratio: PRESETS[preset].ratio,
   });
   const remaining = timeBudget == null ? null : Math.max(0, timeBudget - (performance.now() - t0) / 1000);
-  const { finished } = runSchedule(P, grid, pos, stages, { window, timeBudget: remaining, solver });
+  return { P, grid, pos, stages, window, timeBudget: remaining };
+}
 
+/** The result object of assign() once the schedule has run on `job.pos`. */
+export function assignResult({ P, grid, pos }, finished) {
+  const N = pos.length;
   const cost = totalCost(P, grid, pos);
   const xy = new Int32Array(2 * N);
   for (let i = 0; i < N; i++) {
