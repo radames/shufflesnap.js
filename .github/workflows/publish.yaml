@@ -1,0 +1,27 @@
+# Publish to npm when a GitHub release is published. Authentication is npm Trusted
+# Publishing (OIDC): there is no token, npm trusts this workflow file in this repository.
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # required for Trusted Publishing
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Use an npm that supports Trusted Publishing
+        run: npm install -g npm@latest
+      - run: npm ci
+      - run: npm test
+      - name: Check the tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "${{ github.ref_name }}"
+      - run: npm publish --access public
