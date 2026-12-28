@@ -10,7 +10,7 @@ the algorithm of upstream ShuffleSnap 0.7.0, tested against its output.
 ES modules, no runtime dependencies, TypeScript types included. Runs in Node 18 or later, Bun, Deno
 and browsers; the browser code is tested in Chrome only.
 
-https://github.com/user-attachments/assets/4a8e2287-8129-42b8-aba5-6a164acaeacf
+[![Scattered points snapping to a grid and back](https://raw.githubusercontent.com/radames/shufflesnap.js/main/docs/demo.gif)](https://radames.github.io/shufflesnap.js/)
 
 ## Install
 
