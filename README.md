@@ -10,6 +10,8 @@ the algorithm of upstream ShuffleSnap 0.7.0, tested against its output.
 ES modules, no runtime dependencies, TypeScript types included. Runs in Node 18 or later, Bun, Deno
 and browsers; the browser code is tested in Chrome only.
 
+https://github.com/user-attachments/assets/4a8e2287-8129-42b8-aba5-6a164acaeacf
+
 ## Install
 
 ```sh
