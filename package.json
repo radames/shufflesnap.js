@@ -1,6 +1,6 @@
 {
   "name": "shufflesnap",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "JavaScript port of ShuffleSnap: point-to-grid assignment (UMAP/t-SNE layouts to image grids) by strided windowed exact reassignment.",
   "type": "module",
   "main": "./index.js",
